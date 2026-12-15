@@ -8,8 +8,8 @@ This is the task order for the 15–19 December 2026 window. The eight stage nam
 | 02 | Plan | Write PRD, scope exclusions, acceptance criteria, dependency map, five-day backlog, and judging matrix | Complete |
 | 03 | Design | Specify access model, domain events/transitions, persistence, reconciliation, AI/evidence contracts, UX flow, security boundaries, and ADRs; obtain product-owner checkpoint | Complete with default access model; owner review pending |
 | 04 | Build | Scaffold TypeScript application, database migrations, commands, configuration, and CI baseline | Complete |
-| 05 | Build | Import pasted text, TXT, and demo JSON with metadata, duplicate detection, and preserved originals | Next |
-| 06 | Build | Extract structured candidate events with source validation, date handling, and fixture/live adapters | Pending |
+| 05 | Build | Import pasted text, TXT, and demo JSON with metadata, duplicate detection, and preserved originals | Complete for private API; demo UI and processing pending |
+| 06 | Build | Extract structured candidate events with source validation, date handling, and fixture/live adapters | Next |
 | 07 | Build | Reconcile within a workspace, prioritize avoiding false merges, and permit manual correction | Pending |
 | 08 | Build | Append accepted events, validate transitions, atomically project state, and rebuild safely | Pending |
 | 09 | Build | Deliver import, review inbox, commitment detail/evidence timeline, and data-backed dashboard | Pending |
@@ -27,4 +27,4 @@ This is the task order for the 15–19 December 2026 window. The eight stage nam
 
 **P1 after P0 reliability:** follow-up drafting, richer analytics, search/filtering, export, dependency visualization, and more import formats. **Out of scope:** live communication integrations, autonomous sending, meeting bots, billing, enterprise SSO/administration, and native mobile apps.
 
-**Current next task:** 05 — conversation ingestion. Owner review of the access model remains open before real-user release.
+**Current next task:** 06 — AI extraction engine. Owner review of the access model remains open before real-user release.
