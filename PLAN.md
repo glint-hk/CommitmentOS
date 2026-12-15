@@ -1,0 +1,30 @@
+# Delivery plan
+
+This is the task order for the 15–19 December 2026 window. The eight stage names are provisional until official workshop material is provided: Understand, Plan, Design, Build, Test, Review, Deploy, Automate. P0 protects the five-conversation lifecycle and a runnable release; P1 is deferred when time is tight.
+
+| ID | Stage | P0 task and acceptance gate | State |
+|---|---|---|---|
+| 01 | Understand | Establish problem hypothesis, users, jobs, journey, alternatives, research questions, edge cases, risks, architecture options, and evidence strategy without inventing validation | Complete as hypothesis; validation pending |
+| 02 | Plan | Write PRD, scope exclusions, acceptance criteria, dependency map, five-day backlog, and judging matrix | Next |
+| 03 | Design | Specify access model, domain events/transitions, persistence, reconciliation, AI/evidence contracts, UX flow, security boundaries, and ADRs; obtain product-owner checkpoint | Pending |
+| 04 | Build | Scaffold TypeScript application, database migrations, commands, configuration, and CI baseline | Pending |
+| 05 | Build | Import pasted text, TXT, and demo JSON with metadata, duplicate detection, and preserved originals | Pending |
+| 06 | Build | Extract structured candidate events with source validation, date handling, and fixture/live adapters | Pending |
+| 07 | Build | Reconcile within a workspace, prioritize avoiding false merges, and permit manual correction | Pending |
+| 08 | Build | Append accepted events, validate transitions, atomically project state, and rebuild safely | Pending |
+| 09 | Build | Deliver import, review inbox, commitment detail/evidence timeline, and data-backed dashboard | Pending |
+| 10 | Build | Complete routine UI states, accessibility basics, and usage documentation | Pending |
+| 11 | Test | Run unit/integration/end-to-end/security tests and held-out evaluation; fix observed failures | Pending |
+| 12 | Test | Compare Codex effort configurations and runtime model configurations on controlled, identical inputs | Pending |
+| 13 | Review | Obtain independent diff-based security/code review; fix and verify material findings | Pending |
+| 14 | Deploy | Verify build, runnable release, health/smoke checks, and recovery instructions; deploy if authorized and available | Pending |
+| 15 | Automate | Execute idempotent digest job with authentication, retry handling, and observed run evidence | Pending |
+| 16 | Release | Finish evidence index, actual screenshots, scripts, limitations, release notes, and submission checklist | Pending |
+
+**Day allocation:** Day 1: 01–04; Day 2: 05–08; Day 3: 09–10; Day 4: 11–13; Day 5: 14–16. This is a target, not a claim of elapsed work.
+
+**Dependencies:** 02 uses 01; 03 uses 02; 04 uses 03; ingestion and the ledger precede full reconciliation; the review UI depends on candidate events and domain transitions; tests and evidence start with each feature, even though Session 11 expands them. Deployment and automation require a verified core.
+
+**P1 after P0 reliability:** follow-up drafting, richer analytics, search/filtering, export, dependency visualization, and more import formats. **Out of scope:** live communication integrations, autonomous sending, meeting bots, billing, enterprise SSO/administration, and native mobile apps.
+
+**Current next task:** 02 — PRD and scope prioritisation. Preserve actual research gaps; do not call hypotheses validated requirements.

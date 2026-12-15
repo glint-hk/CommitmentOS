@@ -1,0 +1,15 @@
+# Progress
+
+Updated 15 December 2026 (Asia/Kolkata). Repository began with no commits or tracked files; `.DS_Store` was the only untracked file. The configured remote is `https://github.com/glint-hk/CommitmentOS.git`.
+
+## Session 01 — Understand
+
+Created the project goals, ordered P0 plan, concise agent instructions, problem-discovery notes, architecture options, evidence map, and Stage 1 record. These are analysis and hypotheses, not user validation or a working application. No application code or automated tests were added.
+
+**Decisions:** Protect the five-conversation lifecycle as the differentiated P0 path. Default to a public synthetic demo and private single-user workspace pending product-owner input. Require explicit acceptance of deadline revisions and closure. Keep official competition stage names provisional until workshop materials are available.
+
+**Environment observed:** Git repository with no commits; Node 24.24.0, npm 11.21.3, `pnpm`, `git`, `gh`, and `psql`/`pg_ctl` present. Docker was not found. `gh auth status` reported an invalid token. Available model override options were listed, but the active exact model ID and reasoning effort were not observable. The system identifies the assistant as GPT-6 based; do not treat that as a verified exact runtime model ID.
+
+**Validation:** A Node read-only check passed for final newlines and relative links in all seven Markdown files. A secret-pattern scan returned no matches. No application tests apply to this documentation-only task. Staged diff and whitespace checks are recorded in `evidence/01-understand/session-01.md`; the commit is in Git history.
+
+**Remaining:** No human interviews, observed usage, official workshop materials, hosting credentials, API key, production architecture decision, or code. Next task is 02, PRD and scope prioritisation. Recommended effort: medium, subject to the actual available setting chosen by the operator.

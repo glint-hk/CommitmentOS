@@ -1,0 +1,16 @@
+# Codex Evidence Pack
+
+This index will link verified artifacts for the competition. It is currently a Stage 1 starter, not a complete submission. Official intermediate stage names and evidence requirements have not been supplied; the mapping below is provisional.
+
+| Stage | Expected evidence | Current status |
+|---|---|---|
+| 1 Understand | Problem, users, hypotheses, interview guide, risks | [Session 01](01-understand/session-01.md); no interviews |
+| 2 Plan | PRD, backlog, criteria, dependency/risk map | Pending |
+| 3 Design | ADRs, schema, lifecycle, contracts, security | Pending |
+| 4 Build | Incremental commits and working features | Pending |
+| 5 Test | Tests, evaluation, actual results | Pending |
+| 6 Review | Independent findings and verified fixes | Pending |
+| 7 Deploy | Verified release and smoke tests | Pending |
+| 8 Automate | Executed digest and CI evidence | Pending |
+
+Every future record should state task ID, date, objective, actual commands/results, files changed, decisions, limitations, human input, commit, and model/effort only when observable. Do not publish private prompts, hidden reasoning, secrets, or client conversations.
