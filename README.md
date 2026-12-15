@@ -2,7 +2,7 @@
 
 **Every promise. Accounted for.**
 
-This is an early development build. The intended product tracks evidence-backed commitments across conversations. Private conversation import works through an authenticated API. Extraction, reconciliation, review, dashboard, public demo, and digest do not yet exist. See [progress](PROGRESS.md) and the [evidence index](evidence/README.md) for observed status.
+This is an early development build. The intended product tracks evidence-backed commitments across conversations. Private import and candidate extraction work through authenticated APIs. Reconciliation, lifecycle review, dashboard, public demo, and digest do not yet exist. See [progress](PROGRESS.md) and the [evidence index](evidence/README.md) for observed status.
 
 ## Local setup
 
@@ -24,4 +24,6 @@ Set `WORKSPACE_TOKEN` to at least 32 characters and `WORKSPACE_ID` to a server-s
 
 `POST /api/conversations` accepts `application/json` with `sourceType`, `title`, `project`, `participants`, `conversationAt` (ISO timestamp with offset), `timezone` (matching IANA zone), and `content`. Supported source types are `transcript`, `email`, `chat`, `whatsapp`, and `json`. For `json`, content must be a string containing a `messages` array of `{speaker,text}` objects. Multipart import accepts the same metadata fields and one UTF-8 `.txt` or `.json` file named `file`; `participants` is a JSON array string. The body limit is approximately 1 MiB plus metadata. Original text is preserved. Same-workspace duplicate content returns HTTP 200 with `duplicate: true`; a new import returns 201 and begins with `pending` status.
 
-`GET /api/conversations` lists metadata without raw text. `GET /api/conversations/:id` returns the source and derived display text. `PATCH /api/conversations/:id` accepts changed title, project, participants, conversation timestamp, or timezone while status is `pending`; it writes an audit record and never alters the original source or hash. Processing, deletion, WhatsApp message normalization, and demo-mode import are future tasks. Avoid importing confidential conversations until retention and real-user access have been reviewed.
+`GET /api/conversations` lists metadata without raw text. `GET /api/conversations/:id` returns the source and derived display text. `PATCH /api/conversations/:id` accepts changed title, project, participants, conversation timestamp, or timezone while status is `pending`; it writes an audit record and never alters the original source or hash. Deletion, WhatsApp message normalization, and public demo import are future tasks. Avoid importing confidential conversations until retention and real-user access have been reviewed.
+
+`POST /api/conversations/:id/process` accepts `{"mode":"demo"}` or `{"mode":"live"}` with the same operator token. Demo mode processes only the five exact synthetic fixtures in `src/demo/fixtures.ts`. Live mode requires server-side `OPENAI_API_KEY` and `OPENAI_MODEL`. It uses the OpenAI Responses API structured-output format, then checks schema, dates, and exact evidence offsets before storing pending candidates. No candidate is an accepted commitment. The live API path has not been tested with a real key.
