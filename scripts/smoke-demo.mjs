@@ -14,6 +14,8 @@ async function call(path, body, headers = {}) {
 
 function check(condition, message) { if (!condition) throw new Error(message); }
 
+const ready = await call("/api/ready");
+check(ready.status === 200 && ready.data.status === "ready", "database readiness check failed");
 check((await call("/api/demo/state")).data.active === false, "unauthenticated demo state should be inactive");
 check((await call("/api/demo/start", {}, { origin: "https://attacker.invalid" })).status === 403, "cross-origin start should fail");
 check((await call("/api/demo/start", {})).status === 200, "demo start should succeed");

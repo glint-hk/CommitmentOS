@@ -10,7 +10,7 @@ This index will link verified artifacts for the competition. It is currently a S
 | 4 Build | Incremental commits and working features | [Scaffold](04-build/session-04.md), [ingestion](04-build/session-05.md), [extraction](04-build/session-06.md), [reconciliation](04-build/session-07.md), [ledger](04-build/session-08.md), [demo UI](04-build/session-09.md), [usage and UI states](04-build/session-10.md) |
 | 5 Test | Tests, evaluation, actual results | [Session 11](05-test/session-11.md); [Session 12 protocol](05-test/session-12.md), paired runs pending |
 | 6 Review | Independent findings and verified fixes | [Session 13](06-review/session-13.md): two reproduced fixes; independent reviewer pending |
-| 7 Deploy | Verified release and smoke tests | Pending |
+| 7 Deploy | Verified release and smoke tests | [Session 14 local release](07-deploy/session-14.md); external deployment pending |
 | 8 Automate | Executed digest and CI evidence | Pending |
 
 Every future record should state task ID, date, objective, actual commands/results, files changed, decisions, limitations, human input, commit, and model/effort only when observable. Do not publish private prompts, hidden reasoning, secrets, or client conversations.

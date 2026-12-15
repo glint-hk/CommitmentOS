@@ -61,3 +61,7 @@ Recorded a frozen paired-run protocol in `evidence/05-test/session-12.md`. No lo
 ## Session 13 — Code and security review
 
 Inspected source, migrations, and tests; reproduced a high-severity pool-exhaustion failure from five simultaneous demo imports and a medium-severity timezone-only metadata inconsistency. Fixed demo import and extraction to share one locked transaction client, and required a matching timestamp when correcting timezone. Focused tests passed 15/15; `DATABASE_URL=… npm run verify` passed lint, typecheck, 49 tests in 11 files, and build. The review report is `evidence/06-review/session-13.md`. This is a self-review, not the independent reviewer required by the plan. Public demo rate limiting and cleanup, private retention, and live-model validation remain open. Next actionable task: 14, local release verification (recommended medium effort).
+
+## Session 14 — Local release
+
+Added a database connectivity readiness endpoint and local startup/recovery guide. `npm run db:migrate` exited 0 with no pending migrations; `DATABASE_URL=… npm run verify` passed lint, typecheck, 49 tests in 11 files, and build. A production server on localhost:3189 passed the reusable five-conversation HTTP smoke. When the disposable PostgreSQL server was stopped, `/api/ready` returned 503; after restart it returned 200. No external deployment or restore rehearsal occurred. The release is locally runnable but not approved for confidential or public production use. Next: 15, digest automation (recommended medium effort).

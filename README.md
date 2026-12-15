@@ -18,6 +18,8 @@ Next.js loads `.env.local` for the app. The migration CLI reads `DATABASE_URL` f
 
 Quality checks: `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`; `npm run verify` runs them together. Database-backed integration tests require `DATABASE_URL`. CI provides PostgreSQL. No live extraction accuracy or production deployment is claimed.
 
+For a production-mode local start, database readiness check, synthetic HTTP smoke, and recovery limits, follow the [local release guide](docs/local-release.md).
+
 ## Synthetic walkthrough
 
 Open `/` after starting the app, choose **Try the live demo**, then import each of the five bundled conversations. Review each highlighted candidate. For deadline and completion changes, choose the existing pricing-analysis commitment before approving. Dismiss the competitor-comparison request: it is not a confirmed promise. The final timeline should show five accepted events, an original 11 December 2026 deadline, an accepted 14 December deadline, and closed status. The dashboard counts reviewed records only. **Start fresh** creates a new isolated browser workspace. Demo sessions expire after 24 hours; expired data is not yet purged. See the [step-by-step guide](docs/demo-guide.md).
