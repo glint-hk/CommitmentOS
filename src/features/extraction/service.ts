@@ -15,7 +15,7 @@ export async function processConversation(db: Queryable, workspaceId: string, id
     const existing = await db.query("SELECT status FROM conversations WHERE id = $1 AND workspace_id = $2", [id, workspaceId]);
     if (!existing.rows[0]) throw new AppError(404, "NOT_FOUND", "Conversation not found");
     if (existing.rows[0].status === "processing") throw new AppError(409, "PROCESSING", "Conversation is already processing");
-    const candidates = await db.query("SELECT * FROM candidate_events WHERE conversation_id = $1 AND workspace_id = $2 ORDER BY event_index", [id, workspaceId]);
+    const candidates = await db.query("SELECT *, due_date::text AS due_date FROM candidate_events WHERE conversation_id = $1 AND workspace_id = $2 ORDER BY event_index", [id, workspaceId]);
     return { candidates: candidates.rows, alreadyProcessed: true };
   }
   const row = claimed.rows[0];
@@ -42,7 +42,7 @@ export async function processConversation(db: Queryable, workspaceId: string, id
       await client.query("INSERT INTO extraction_runs (workspace_id, conversation_id, provider, model, prompt_version, status, duration_ms) VALUES ($1,$2,$3,$4,$5,'completed',$6)", [workspaceId, id, adapter.name, adapter.model, promptVersion, Date.now() - started]);
       await client.query("COMMIT");
     } catch (error) { await client.query("ROLLBACK"); throw error; } finally { client.release(); }
-    const candidates = await db.query("SELECT * FROM candidate_events WHERE conversation_id = $1 AND workspace_id = $2 ORDER BY event_index", [id, workspaceId]);
+    const candidates = await db.query("SELECT *, due_date::text AS due_date FROM candidate_events WHERE conversation_id = $1 AND workspace_id = $2 ORDER BY event_index", [id, workspaceId]);
     return { candidates: candidates.rows, alreadyProcessed: false };
   } catch (error) {
     const code = error instanceof AppError ? error.code : "PROCESSING_FAILED";

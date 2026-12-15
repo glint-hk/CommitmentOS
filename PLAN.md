@@ -11,8 +11,8 @@ This is the task order for the 15–19 December 2026 window. The eight stage nam
 | 05 | Build | Import pasted text, TXT, and demo JSON with metadata, duplicate detection, and preserved originals | Complete for private API; demo UI and processing pending |
 | 06 | Build | Extract structured candidate events with source validation, date handling, and fixture/live adapters | Complete locally; live API unverified |
 | 07 | Build | Reconcile within a workspace, prioritize avoiding false merges, and permit manual correction | Complete as suggestions and manual link API; approval pending |
-| 08 | Build | Append accepted events, validate transitions, atomically project state, and rebuild safely | Next |
-| 09 | Build | Deliver import, review inbox, commitment detail/evidence timeline, and data-backed dashboard | Pending |
+| 08 | Build | Append accepted events, validate transitions, atomically project state, and rebuild safely | Complete for flagship lifecycle; additional event types pending |
+| 09 | Build | Deliver import, review inbox, commitment detail/evidence timeline, and data-backed dashboard | Next |
 | 10 | Build | Complete routine UI states, accessibility basics, and usage documentation | Pending |
 | 11 | Test | Run unit/integration/end-to-end/security tests and held-out evaluation; fix observed failures | Pending |
 | 12 | Test | Compare Codex effort configurations and runtime model configurations on controlled, identical inputs | Pending |
@@ -27,4 +27,4 @@ This is the task order for the 15–19 December 2026 window. The eight stage nam
 
 **P1 after P0 reliability:** follow-up drafting, richer analytics, search/filtering, export, dependency visualization, and more import formats. **Out of scope:** live communication integrations, autonomous sending, meeting bots, billing, enterprise SSO/administration, and native mobile apps.
 
-**Current next task:** 08 — event ledger and state transitions. Owner review of the access model remains open before real-user release.
+**Current next task:** 09 — frontend and dashboard. Owner review of the access model remains open before real-user release.

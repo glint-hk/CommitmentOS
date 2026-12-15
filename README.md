@@ -2,7 +2,7 @@
 
 **Every promise. Accounted for.**
 
-This is an early development build. The intended product tracks evidence-backed commitments across conversations. Private import, candidate extraction, and conservative match suggestions work through authenticated APIs. Lifecycle approval, dashboard, public demo, and digest do not yet exist. See [progress](PROGRESS.md) and the [evidence index](evidence/README.md) for observed status.
+This is an early development build. The intended product tracks evidence-backed commitments across conversations. Private import, extraction, match suggestions, and reviewed flagship lifecycle events work through authenticated APIs. The dashboard, public demo, and digest do not yet exist. See [progress](PROGRESS.md) and the [evidence index](evidence/README.md) for observed status.
 
 ## Local setup
 
@@ -28,4 +28,6 @@ Set `WORKSPACE_TOKEN` to at least 32 characters and `WORKSPACE_ID` to a server-s
 
 `POST /api/conversations/:id/process` accepts `{"mode":"demo"}` or `{"mode":"live"}` with the same operator token. Demo mode processes only the five exact synthetic fixtures in `src/demo/fixtures.ts`. Live mode requires server-side `OPENAI_API_KEY` and `OPENAI_MODEL`. It uses the OpenAI Responses API structured-output format, then checks schema, dates, and exact evidence offsets before storing pending candidates. No candidate is an accepted commitment. The live API path has not been tested with a real key.
 
-`GET /api/candidates` lists pending and reviewed candidates. `GET /api/candidates/:id/matches` offers at most five ranked, same-workspace and same-project suggestions. `POST /api/candidates/:id/matches` with `{"commitmentId":"<uuid>"}` links a pending candidate, or `null` unlinks it; both changes are audited. Suggestions never auto-merge records. Applying candidates to the lifecycle is the next task.
+`GET /api/candidates` lists pending and reviewed candidates. `GET /api/candidates/:id/matches` offers at most five ranked, same-workspace and same-project suggestions. `POST /api/candidates/:id/matches` with `{"commitmentId":"<uuid>"}` links a pending candidate, or `null` unlinks it; both changes are audited. Suggestions never auto-merge records.
+
+`PATCH /api/candidates/:id` edits a pending candidate's title, owner, recipient, or date with an audit record. `POST /api/candidates/:id/review` accepts `{"action":"approve"}` or `{"action":"reject"}`. Updating an existing commitment requires a manual link first. Approval validates the transition and source quote, appends an event, and updates the current state in one database transaction. A request for extra scope cannot be approved as an accepted promise. `GET /api/commitments` lists reviewed commitments; `GET /api/commitments/:id` returns the full source-backed timeline. The five-fixture lifecycle passes an integration test, but no UI demonstrates it yet.

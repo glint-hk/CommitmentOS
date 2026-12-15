@@ -37,3 +37,7 @@ Added exact synthetic fixtures, a fixture-only adapter, a configurable OpenAI Re
 ## Session 07 — Reconciliation
 
 Added a commitment projection table, deterministic same-workspace/project match ranking, manual candidate link/unlink with audit, and candidate/match APIs. Suggestions never apply changes. `npm run db:migrate` applied migration 0003; `npm run verify` passed lint, typecheck, 35 tests and build, including similar but distinct titles, conflicting owners, cross-workspace rejection and audit idempotency. No lifecycle event was applied yet. Active exact model and effort unobservable. Next: 08, ledger (recommended high effort).
+
+## Session 08 — Ledger and transitions
+
+Added append-only source-backed events, transactional candidate approval and projection updates, candidate edit/reject audit, transition validation, commitment detail APIs, and ledger replay for repair. Migration 0004 applied. The first flagship integration run found that PostgreSQL `date` columns became JavaScript `Date` objects and shifted the displayed day; explicit date-only SQL casts fixed it. `npm run verify` then passed lint, typecheck, 41 tests and build. The five-conversation integration test produced one commitment with original 11 December date, accepted 14 December date, reported completion and accepted closure; the scope request was rejected as a promise. Out-of-order acceptance stayed pending until its proposal arrived. Additional lifecycle event types remain unimplemented. Active exact model/effort unobservable. Next: 09, UI (recommended medium effort).
