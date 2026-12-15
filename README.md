@@ -2,7 +2,7 @@
 
 **Every promise. Accounted for.**
 
-This is an early development build. The synthetic five-conversation demo, dashboard, review inbox, and evidence timeline run locally. Private import, extraction, match suggestions, and reviewed flagship lifecycle events also work through authenticated APIs. The digest is pending. See [progress](PROGRESS.md), the [demo guide](docs/demo-guide.md), and the [evidence index](evidence/README.md) for observed status.
+This is an early development build. The synthetic five-conversation demo, dashboard, review inbox, evidence timeline, and in-app digest run locally. Private import, extraction, match suggestions, reviewed flagship lifecycle events, and a protected digest API also work. See [progress](PROGRESS.md), the [demo guide](docs/demo-guide.md), and the [evidence index](evidence/README.md) for observed status.
 
 ## Local setup
 
@@ -23,6 +23,8 @@ For a production-mode local start, database readiness check, synthetic HTTP smok
 ## Synthetic walkthrough
 
 Open `/` after starting the app, choose **Try the live demo**, then import each of the five bundled conversations. Review each highlighted candidate. For deadline and completion changes, choose the existing pricing-analysis commitment before approving. Dismiss the competitor-comparison request: it is not a confirmed promise. The final timeline should show five accepted events, an original 11 December 2026 deadline, an accepted 14 December deadline, and closed status. The dashboard counts reviewed records only. **Start fresh** creates a new isolated browser workspace. Demo sessions expire after 24 hours; expired data is not yet purged. See the [step-by-step guide](docs/demo-guide.md).
+
+The **Digest** view generates a dated in-app snapshot of due-soon, overdue, and pending-acceptance items from reviewed commitments. A second run for the same workspace and date reuses the saved snapshot. It sends no email or other external message. For the private workspace, `GET /api/digest` lists runs and authenticated `POST /api/digest` accepts `{"forDate":"YYYY-MM-DD"}` or `{}` for the workspace's current date. `DIGEST_BASE_URL=http://localhost:3000 WORKSPACE_TOKEN=... npm run digest:run` invokes that protected endpoint with bounded retries for transient failures. `DIGEST_DATE` optionally sets the date. Schedule that command using a trusted scheduler only after production access, retention, and monitoring are configured.
 
 ## Private conversation API
 

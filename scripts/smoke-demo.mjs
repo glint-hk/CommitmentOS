@@ -32,6 +32,15 @@ for (let index = 0; index < 5; index++) {
     check(result.status === 200, `step ${index + 1} review failed: ${JSON.stringify(result.data)}`);
     if (result.data.commitmentId) commitmentId = result.data.commitmentId;
   }
+  if (index === 0) {
+    check((await call("/api/demo/digest", { forDate: "2026-12-10" }, { origin: "https://attacker.invalid" })).status === 403, "cross-origin digest should fail");
+    check((await call("/api/demo/digest", { forDate: "2026-12-10" }, { cookie: "" })).status === 401, "unauthenticated digest should fail");
+    const digest = await call("/api/demo/digest", { forDate: "2026-12-10" });
+    const retry = await call("/api/demo/digest", { forDate: "2026-12-10" });
+    check(digest.status === 200 && digest.data.alreadyRun === false, "first digest run failed");
+    check(retry.status === 200 && retry.data.alreadyRun === true && retry.data.run.id === digest.data.run.id, "digest retry duplicated the run");
+    check(digest.data.run.items.length === 1 && digest.data.run.items[0].kind === "due_soon", "digest did not classify the reviewed deadline");
+  }
 }
 
 const state = (await call("/api/demo/state")).data;
@@ -43,4 +52,4 @@ check(detail.commitment.current_due_date === "2026-12-14", "accepted deadline is
 check(detail.events.map((item) => item.type).join(",") === "CREATED,DEADLINE_PROPOSED,DEADLINE_ACCEPTED,COMPLETION_REPORTED,COMPLETION_ACCEPTED", "event sequence is wrong");
 check(detail.events.every((event) => event.display_text.slice(event.quote_start, event.quote_end) === event.evidence_quote), "event evidence is ungrounded");
 check(state.candidates.every((item) => item.status !== "pending"), "pending candidates remain");
-console.log("PASS demo HTTP smoke: 5 imports, 6 review decisions, 1 closed commitment, 5 grounded events, original 2026-12-11, accepted 2026-12-14");
+console.log("PASS demo HTTP smoke: 5 imports, 6 review decisions, 1 closed commitment, 5 grounded events, idempotent protected digest");

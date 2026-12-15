@@ -13,6 +13,8 @@ npm run start
 
 Open the local URL shown by Next.js. `GET /api/health` checks that the process responds; `GET /api/ready` checks database connectivity. Run `DEMO_BASE_URL=http://localhost:3000 node scripts/smoke-demo.mjs` against the production server. It creates synthetic demo records and checks the five-event lifecycle. Do not run the smoke against a production database until synthetic record retention is configured.
 
+The protected private digest job is `DIGEST_BASE_URL=http://localhost:3000 WORKSPACE_TOKEN=... npm run digest:run`, with optional `DIGEST_DATE=YYYY-MM-DD`. Use a trusted scheduler only after configuring the private workspace, secret storage, monitoring, and retention. The job retries transient HTTP failures and reuses a same-date run; it does not send external messages.
+
 ## Recover
 
 Before changing a database, use the hosting provider's snapshot or a tested PostgreSQL backup. Stop application writes, restore the database with the provider's documented procedure, then run `npm run db:migrate` and `npm run verify` with the restored `DATABASE_URL`. Restart the application and check `/api/ready`. Re-run the synthetic smoke only in a disposable or approved environment. The migrations are forward-only; there are no down migrations or verified automated restore tests in this repository. Do not roll back the schema by deleting migration records.

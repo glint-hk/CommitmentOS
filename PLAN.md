@@ -18,7 +18,7 @@ This is the task order for the 15–19 December 2026 window. The eight stage nam
 | 12 | Test | Compare Codex effort configurations and runtime model configurations on controlled, identical inputs | Protocol recorded; paired runs blocked by unobservable settings and no live API configuration |
 | 13 | Review | Obtain independent diff-based security/code review; fix and verify material findings | Source review and two fixes complete; independent reviewer pending |
 | 14 | Deploy | Verify build, runnable release, health/smoke checks, and recovery instructions; deploy if authorized and available | Local release verified; external deployment unavailable and blocked by production risks |
-| 15 | Automate | Execute idempotent digest job with authentication, retry handling, and observed run evidence | Pending |
+| 15 | Automate | Execute idempotent digest job with authentication, retry handling, and observed run evidence | Local authenticated execution and retries verified; scheduler not installed |
 | 16 | Release | Finish evidence index, actual screenshots, scripts, limitations, release notes, and submission checklist | Pending |
 
 **Day allocation:** Day 1: 01–04; Day 2: 05–08; Day 3: 09–10; Day 4: 11–13; Day 5: 14–16. This is a target, not a claim of elapsed work.
@@ -27,4 +27,4 @@ This is the task order for the 15–19 December 2026 window. The eight stage nam
 
 **P1 after P0 reliability:** follow-up drafting, richer analytics, search/filtering, export, dependency visualization, and more import formats. **Out of scope:** live communication integrations, autonomous sending, meeting bots, billing, enterprise SSO/administration, and native mobile apps.
 
-**Current next actionable task:** 15 — idempotent in-app digest automation. Session 12 paired runs and an independent Session 13 reviewer remain pending. External production release awaits access/security/retention work.
+**Current next actionable task:** 16 — final evidence and release pack. Session 12 paired runs and an independent Session 13 reviewer remain pending. External production release awaits access/security/retention work.

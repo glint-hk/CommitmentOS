@@ -65,3 +65,7 @@ Inspected source, migrations, and tests; reproduced a high-severity pool-exhaust
 ## Session 14 — Local release
 
 Added a database connectivity readiness endpoint and local startup/recovery guide. `npm run db:migrate` exited 0 with no pending migrations; `DATABASE_URL=… npm run verify` passed lint, typecheck, 49 tests in 11 files, and build. A production server on localhost:3189 passed the reusable five-conversation HTTP smoke. When the disposable PostgreSQL server was stopped, `/api/ready` returned 503; after restart it returned 200. No external deployment or restore rehearsal occurred. The release is locally runnable but not approved for confidential or public production use. Next: 15, digest automation (recommended medium effort).
+
+## Session 15 — Digest automation
+
+Added one snapshot per workspace/date, reviewed-state digest classification, protected private/demo APIs, a demo Digest view, and a private CLI with bounded transient-failure retries. Migration 0006 applied. Focused tests passed 3/3; `DATABASE_URL=… npm run verify` passed lint, typecheck, 52 tests in 13 files, and build. The production HTTP smoke passed the full lifecycle plus a due-soon digest and idempotent retry. The private CLI created then reused the same 0-item run ID in a disposable local workspace; a wrong token failed with 401, and a local mock 503-then-200 sequence succeeded after exactly two calls. No scheduler, external notification, or remote execution was configured. Next: 16, evidence pack and release (recommended medium effort).

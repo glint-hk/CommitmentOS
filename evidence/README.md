@@ -11,6 +11,6 @@ This index will link verified artifacts for the competition. It is currently a S
 | 5 Test | Tests, evaluation, actual results | [Session 11](05-test/session-11.md); [Session 12 protocol](05-test/session-12.md), paired runs pending |
 | 6 Review | Independent findings and verified fixes | [Session 13](06-review/session-13.md): two reproduced fixes; independent reviewer pending |
 | 7 Deploy | Verified release and smoke tests | [Session 14 local release](07-deploy/session-14.md); external deployment pending |
-| 8 Automate | Executed digest and CI evidence | Pending |
+| 8 Automate | Executed digest and CI evidence | [Session 15 local digest](08-automate/session-15.md); remote scheduler pending |
 
 Every future record should state task ID, date, objective, actual commands/results, files changed, decisions, limitations, human input, commit, and model/effort only when observable. Do not publish private prompts, hidden reasoning, secrets, or client conversations.

@@ -7,6 +7,7 @@ import { processConversation } from "@/features/extraction/service";
 import { getCommitment, listCommitments, reviewCandidate, editCandidate } from "@/features/ledger/service";
 import { getMatchSuggestions, setCandidateLink } from "@/features/reconciliation/service";
 import { AppError } from "@/server/http";
+import { listDigests } from "@/features/digest/service";
 
 const cookieName = "commitmentos_demo";
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -67,12 +68,13 @@ export async function reviewDemoCandidate(db: pg.Pool, session: { workspace_id: 
 }
 
 export async function getDemoState(db: pg.Pool, session: { workspace_id: string; next_step: number }) {
-  const [conversations, candidatesResult, commitments] = await Promise.all([
+  const [conversations, candidatesResult, commitments, digests] = await Promise.all([
     db.query("SELECT id,title,project,source_type,conversation_at,display_text,status FROM conversations WHERE workspace_id=$1 ORDER BY conversation_at", [session.workspace_id]),
     db.query(`SELECT ce.*, ce.due_date::text AS due_date, c.title AS conversation_title, c.project, c.display_text, c.conversation_at
       FROM candidate_events ce JOIN conversations c ON c.id=ce.conversation_id AND c.workspace_id=ce.workspace_id
       WHERE ce.workspace_id=$1 ORDER BY c.conversation_at,ce.event_index`, [session.workspace_id]),
     listCommitments(db, session.workspace_id),
+    listDigests(db, session.workspace_id),
   ]);
   const details = await Promise.all(commitments.map((item) => getCommitment(db, session.workspace_id, item.id)));
   const candidates = await Promise.all(candidatesResult.rows.map(async (candidate) => ({
@@ -83,6 +85,6 @@ export async function getDemoState(db: pg.Pool, session: { workspace_id: string;
   return {
     active: true, nextStep: session.next_step, totalSteps: demoFixtures.length,
     nextFixture: demoFixtures[session.next_step] ? { title: demoFixtures[session.next_step].title, content: demoFixtures[session.next_step].content } : null,
-    conversations: conversations.rows, candidates, commitments: details,
+    conversations: conversations.rows, candidates, commitments: details, digests,
   };
 }
