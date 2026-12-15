@@ -17,3 +17,7 @@ Created the project goals, ordered P0 plan, concise agent instructions, problem-
 ## Session 02 — Plan
 
 Created the v1 PRD with P0 acceptance criteria, P1/out-of-scope boundary, dependency order, risk priorities and five-day target. Added a judging matrix that marks unverified stages and product behavior as gaps. No new user validation or implementation occurred. Active exact model ID and reasoning effort remain unobservable. Next task: 03, design (recommended high effort). A read-only Node link/newline check initially found trailing blank lines in three new files; those were corrected, and the rerun passed. Secret-pattern scan returned no matches. No application tests apply to this documentation task.
+
+## Session 03 — Design
+
+Defined a PostgreSQL/Next.js monolith, single-user bearer-token private boundary, separate synthetic demo path, conversation API/schema, lifecycle and AI/evidence contracts, and security checks. ADR 001 records rejected alternatives. This is design, not a working implementation. The user authorized Sessions 02–05; explicit product-owner review of the access model remains outstanding before real-user release. Exact active model/effort unobservable. Next task: 04, scaffold (recommended medium effort). Documentation link/newline, secret-pattern and staged whitespace checks are recorded in the design evidence.

@@ -6,7 +6,7 @@ This index will link verified artifacts for the competition. It is currently a S
 |---|---|---|
 | 1 Understand | Problem, users, hypotheses, interview guide, risks | [Session 01](01-understand/session-01.md); no interviews |
 | 2 Plan | PRD, backlog, criteria, dependency/risk map | [Session 02](02-plan/session-02.md), [PRD](../docs/product/prd.md), [judging matrix](judging-matrix.md); owner review pending |
-| 3 Design | ADRs, schema, lifecycle, contracts, security | Pending |
+| 3 Design | ADRs, schema, lifecycle, contracts, security | [Session 03](03-design/session-03.md), [system design](../docs/architecture/system.md), [ADR 001](../docs/architecture/adr-001-monolith.md); owner review pending |
 | 4 Build | Incremental commits and working features | Pending |
 | 5 Test | Tests, evaluation, actual results | Pending |
 | 6 Review | Independent findings and verified fixes | Pending |
