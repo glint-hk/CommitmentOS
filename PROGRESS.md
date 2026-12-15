@@ -13,3 +13,7 @@ Created the project goals, ordered P0 plan, concise agent instructions, problem-
 **Validation:** A Node read-only check passed for final newlines and relative links in all seven Markdown files. A secret-pattern scan returned no matches. No application tests apply to this documentation-only task. Staged diff and whitespace checks are recorded in `evidence/01-understand/session-01.md`; the commit is in Git history.
 
 **Remaining:** No human interviews, observed usage, official workshop materials, hosting credentials, API key, production architecture decision, or code. Next task is 02, PRD and scope prioritisation. Recommended effort: medium, subject to the actual available setting chosen by the operator.
+
+## Session 02 — Plan
+
+Created the v1 PRD with P0 acceptance criteria, P1/out-of-scope boundary, dependency order, risk priorities and five-day target. Added a judging matrix that marks unverified stages and product behavior as gaps. No new user validation or implementation occurred. Active exact model ID and reasoning effort remain unobservable. Next task: 03, design (recommended high effort). A read-only Node link/newline check initially found trailing blank lines in three new files; those were corrected, and the rerun passed. Secret-pattern scan returned no matches. No application tests apply to this documentation task.

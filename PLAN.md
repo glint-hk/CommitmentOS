@@ -5,8 +5,8 @@ This is the task order for the 15–19 December 2026 window. The eight stage nam
 | ID | Stage | P0 task and acceptance gate | State |
 |---|---|---|---|
 | 01 | Understand | Establish problem hypothesis, users, jobs, journey, alternatives, research questions, edge cases, risks, architecture options, and evidence strategy without inventing validation | Complete as hypothesis; validation pending |
-| 02 | Plan | Write PRD, scope exclusions, acceptance criteria, dependency map, five-day backlog, and judging matrix | Next |
-| 03 | Design | Specify access model, domain events/transitions, persistence, reconciliation, AI/evidence contracts, UX flow, security boundaries, and ADRs; obtain product-owner checkpoint | Pending |
+| 02 | Plan | Write PRD, scope exclusions, acceptance criteria, dependency map, five-day backlog, and judging matrix | Complete |
+| 03 | Design | Specify access model, domain events/transitions, persistence, reconciliation, AI/evidence contracts, UX flow, security boundaries, and ADRs; obtain product-owner checkpoint | Next |
 | 04 | Build | Scaffold TypeScript application, database migrations, commands, configuration, and CI baseline | Pending |
 | 05 | Build | Import pasted text, TXT, and demo JSON with metadata, duplicate detection, and preserved originals | Pending |
 | 06 | Build | Extract structured candidate events with source validation, date handling, and fixture/live adapters | Pending |
@@ -27,4 +27,4 @@ This is the task order for the 15–19 December 2026 window. The eight stage nam
 
 **P1 after P0 reliability:** follow-up drafting, richer analytics, search/filtering, export, dependency visualization, and more import formats. **Out of scope:** live communication integrations, autonomous sending, meeting bots, billing, enterprise SSO/administration, and native mobile apps.
 
-**Current next task:** 02 — PRD and scope prioritisation. Preserve actual research gaps; do not call hypotheses validated requirements.
+**Current next task:** 03 — architecture and lifecycle design. Preserve actual research gaps; do not call hypotheses validated requirements.
