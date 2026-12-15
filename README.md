@@ -2,7 +2,7 @@
 
 **Every promise. Accounted for.**
 
-This is an early development build. The intended product tracks evidence-backed commitments across conversations. Private import and candidate extraction work through authenticated APIs. Reconciliation, lifecycle review, dashboard, public demo, and digest do not yet exist. See [progress](PROGRESS.md) and the [evidence index](evidence/README.md) for observed status.
+This is an early development build. The intended product tracks evidence-backed commitments across conversations. Private import, candidate extraction, and conservative match suggestions work through authenticated APIs. Lifecycle approval, dashboard, public demo, and digest do not yet exist. See [progress](PROGRESS.md) and the [evidence index](evidence/README.md) for observed status.
 
 ## Local setup
 
@@ -27,3 +27,5 @@ Set `WORKSPACE_TOKEN` to at least 32 characters and `WORKSPACE_ID` to a server-s
 `GET /api/conversations` lists metadata without raw text. `GET /api/conversations/:id` returns the source and derived display text. `PATCH /api/conversations/:id` accepts changed title, project, participants, conversation timestamp, or timezone while status is `pending`; it writes an audit record and never alters the original source or hash. Deletion, WhatsApp message normalization, and public demo import are future tasks. Avoid importing confidential conversations until retention and real-user access have been reviewed.
 
 `POST /api/conversations/:id/process` accepts `{"mode":"demo"}` or `{"mode":"live"}` with the same operator token. Demo mode processes only the five exact synthetic fixtures in `src/demo/fixtures.ts`. Live mode requires server-side `OPENAI_API_KEY` and `OPENAI_MODEL`. It uses the OpenAI Responses API structured-output format, then checks schema, dates, and exact evidence offsets before storing pending candidates. No candidate is an accepted commitment. The live API path has not been tested with a real key.
+
+`GET /api/candidates` lists pending and reviewed candidates. `GET /api/candidates/:id/matches` offers at most five ranked, same-workspace and same-project suggestions. `POST /api/candidates/:id/matches` with `{"commitmentId":"<uuid>"}` links a pending candidate, or `null` unlinks it; both changes are audited. Suggestions never auto-merge records. Applying candidates to the lifecycle is the next task.

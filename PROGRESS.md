@@ -33,3 +33,7 @@ Implemented token-protected private import, metadata-only listing, detail retrie
 ## Session 06 — Extraction engine
 
 Added exact synthetic fixtures, a fixture-only adapter, a configurable OpenAI Responses structured-output adapter, evidence/date/schema validation, pending candidate persistence, extraction runs and the processing route. `npm run db:migrate` applied migration 0002 on temporary PostgreSQL 16. `npm run verify` passed lint, typecheck, 30 tests and build, including unsupported evidence, refusal handling, exact fixture matching, retry idempotency and failed-run recording. No live API call was made because no key/model was provided. The active exact Codex model and effort are unobservable. Next task: 07, reconciliation (recommended high effort).
+
+## Session 07 — Reconciliation
+
+Added a commitment projection table, deterministic same-workspace/project match ranking, manual candidate link/unlink with audit, and candidate/match APIs. Suggestions never apply changes. `npm run db:migrate` applied migration 0003; `npm run verify` passed lint, typecheck, 35 tests and build, including similar but distinct titles, conflicting owners, cross-workspace rejection and audit idempotency. No lifecycle event was applied yet. Active exact model and effort unobservable. Next: 08, ledger (recommended high effort).
