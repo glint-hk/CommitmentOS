@@ -6,16 +6,17 @@ import { promptVersion, reviewReasons, validateExtraction, type ExtractionProvid
 
 type Queryable = Pick<pg.Pool, "query" | "connect">;
 
-export async function processConversation(db: Queryable, workspaceId: string, id: string, mode: "demo" | "live", provider?: ExtractionProvider) {
-  const claimed = await db.query(
+export async function processConversation(db: Queryable, workspaceId: string, id: string, mode: "demo" | "live", provider?: ExtractionProvider, transactionClient?: pg.PoolClient) {
+  const queryDb = transactionClient ?? db;
+  const claimed = await queryDb.query(
     "UPDATE conversations SET status = 'processing', updated_at = now() WHERE id = $1 AND workspace_id = $2 AND status IN ('pending', 'failed') RETURNING id, source_type, project, participants, conversation_at, timezone, raw_content, display_text",
     [id, workspaceId],
   );
   if (!claimed.rows[0]) {
-    const existing = await db.query("SELECT status FROM conversations WHERE id = $1 AND workspace_id = $2", [id, workspaceId]);
+    const existing = await queryDb.query("SELECT status FROM conversations WHERE id = $1 AND workspace_id = $2", [id, workspaceId]);
     if (!existing.rows[0]) throw new AppError(404, "NOT_FOUND", "Conversation not found");
     if (existing.rows[0].status === "processing") throw new AppError(409, "PROCESSING", "Conversation is already processing");
-    const candidates = await db.query("SELECT *, due_date::text AS due_date FROM candidate_events WHERE conversation_id = $1 AND workspace_id = $2 ORDER BY event_index", [id, workspaceId]);
+    const candidates = await queryDb.query("SELECT *, due_date::text AS due_date FROM candidate_events WHERE conversation_id = $1 AND workspace_id = $2 ORDER BY event_index", [id, workspaceId]);
     return { candidates: candidates.rows, alreadyProcessed: true };
   }
   const row = claimed.rows[0];
@@ -28,9 +29,9 @@ export async function processConversation(db: Queryable, workspaceId: string, id
   const started = Date.now();
   try {
     const drafts = validateExtraction(await adapter.extract(source), source.displayText);
-    const client = await db.connect();
+    const client = transactionClient ?? await db.connect();
     try {
-      await client.query("BEGIN");
+      if (!transactionClient) await client.query("BEGIN");
       for (const [index, draft] of drafts.entries()) {
         await client.query(
           `INSERT INTO candidate_events (workspace_id, conversation_id, event_index, kind, title, owner_name, recipient_name, due_date, quote, quote_start, quote_end, review_reasons)
@@ -40,11 +41,12 @@ export async function processConversation(db: Queryable, workspaceId: string, id
       }
       await client.query("UPDATE conversations SET status = 'processed', updated_at = now() WHERE id = $1 AND workspace_id = $2", [id, workspaceId]);
       await client.query("INSERT INTO extraction_runs (workspace_id, conversation_id, provider, model, prompt_version, status, duration_ms) VALUES ($1,$2,$3,$4,$5,'completed',$6)", [workspaceId, id, adapter.name, adapter.model, promptVersion, Date.now() - started]);
-      await client.query("COMMIT");
-    } catch (error) { await client.query("ROLLBACK"); throw error; } finally { client.release(); }
-    const candidates = await db.query("SELECT *, due_date::text AS due_date FROM candidate_events WHERE conversation_id = $1 AND workspace_id = $2 ORDER BY event_index", [id, workspaceId]);
+      if (!transactionClient) await client.query("COMMIT");
+    } catch (error) { if (!transactionClient) await client.query("ROLLBACK"); throw error; } finally { if (!transactionClient) client.release(); }
+    const candidates = await queryDb.query("SELECT *, due_date::text AS due_date FROM candidate_events WHERE conversation_id = $1 AND workspace_id = $2 ORDER BY event_index", [id, workspaceId]);
     return { candidates: candidates.rows, alreadyProcessed: false };
   } catch (error) {
+    if (transactionClient) throw error;
     const code = error instanceof AppError ? error.code : "PROCESSING_FAILED";
     await db.query("UPDATE conversations SET status = 'failed', updated_at = now() WHERE id = $1 AND workspace_id = $2", [id, workspaceId]);
     await db.query("INSERT INTO extraction_runs (workspace_id, conversation_id, provider, model, prompt_version, status, error_code, duration_ms) VALUES ($1,$2,$3,$4,$5,'failed',$6,$7)", [workspaceId, id, adapter.name, adapter.model, promptVersion, code, Date.now() - started]);

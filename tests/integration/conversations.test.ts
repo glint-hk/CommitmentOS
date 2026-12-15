@@ -81,7 +81,7 @@ describe("private conversation API", () => {
     const content = `Client: Please send an update. ${crypto.randomUUID()}`;
     const imported = await create(request("http://localhost/api/conversations", "POST", body(content)));
     const id = (await imported.json()).conversation.id;
-    const correction = await correct(request(`http://localhost/api/conversations/${id}`, "PATCH", JSON.stringify({ title: "Updated title", timezone: "UTC" })), context(id));
+    const correction = await correct(request(`http://localhost/api/conversations/${id}`, "PATCH", JSON.stringify({ title: "Updated title" })), context(id));
     expect(correction.status).toBe(200);
     const updated = (await correction.json()).conversation;
     expect(updated.title).toBe("Updated title");
@@ -90,6 +90,18 @@ describe("private conversation API", () => {
     expect(audit.rowCount).toBe(1);
     expect(audit.rows[0].old_metadata.title).toBe("Pricing");
     expect(audit.rows[0].new_metadata.title).toBe("Updated title");
+  });
+
+  it("rejects a timezone-only correction that disagrees with the stored timestamp", async () => {
+    const imported = await create(request("http://localhost/api/conversations", "POST", body(`Timezone case ${crypto.randomUUID()}`)));
+    const id = (await imported.json()).conversation.id;
+    const correction = await correct(request(`http://localhost/api/conversations/${id}`, "PATCH", JSON.stringify({ timezone: "UTC" })), context(id));
+    expect(correction.status).toBe(400);
+    const unchanged = await detail(new Request(`http://localhost/api/conversations/${id}`, { headers }), context(id));
+    expect((await unchanged.json()).conversation.timezone).toBe("Asia/Kolkata");
+    const paired = await correct(request(`http://localhost/api/conversations/${id}`, "PATCH", JSON.stringify({ timezone: "UTC", conversationAt: "2026-12-10T03:30:00Z" })), context(id));
+    expect(paired.status).toBe(200);
+    expect((await paired.json()).conversation.timezone).toBe("UTC");
   });
 
   it("blocks metadata correction after processing begins", async () => {

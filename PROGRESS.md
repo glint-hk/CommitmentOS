@@ -53,3 +53,11 @@ Added a keyboard skip link and active-navigation semantics, and documented setup
 ## Session 11 — Tests and frozen evaluation
 
 Added expired-session, cross-workspace review, and concurrent import tests; a frozen matcher and exact-fixture holdout; and a reusable production HTTP smoke script. `DATABASE_URL=… npm run verify` passed lint, typecheck, 47 tests in 11 files, and build. The frozen matcher set reported 6/6 top-1 results and 0/2 false suggestions on two negative cases. The exact-fixture adapter rejected all four unseen phrasings by design (0/4 coverage); no live model precision/recall was measured because no API configuration was available. `DEMO_BASE_URL=http://localhost:3188 node scripts/smoke-demo.mjs` passed five imports, six review decisions, one closed commitment, and five grounded events with original 11 December and accepted 14 December deadlines. Review time and human usability are unmeasured. Exact active model/effort unavailable. Next: 12, controlled model comparison (recommended low and high paired runs).
+
+## Session 12 — Controlled comparison
+
+Recorded a frozen paired-run protocol in `evidence/05-test/session-12.md`. No low/high Codex or live extraction-model comparison was run: the exact active model ID and effort are unavailable, no paired runs are recorded, and no live API configuration was supplied. The operator was asked for actual settings. Session 11 single-configuration numbers are not a comparison. Next actionable task: 13, code/security review (recommended high effort).
+
+## Session 13 — Code and security review
+
+Inspected source, migrations, and tests; reproduced a high-severity pool-exhaustion failure from five simultaneous demo imports and a medium-severity timezone-only metadata inconsistency. Fixed demo import and extraction to share one locked transaction client, and required a matching timestamp when correcting timezone. Focused tests passed 15/15; `DATABASE_URL=… npm run verify` passed lint, typecheck, 49 tests in 11 files, and build. The review report is `evidence/06-review/session-13.md`. This is a self-review, not the independent reviewer required by the plan. Public demo rate limiting and cleanup, private retention, and live-model validation remain open. Next actionable task: 14, local release verification (recommended medium effort).

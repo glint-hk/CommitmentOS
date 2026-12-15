@@ -72,3 +72,13 @@ it("serializes concurrent demo-step requests without duplicate imports", async (
   expect(state.conversations).toHaveLength(2);
   expect(state.candidates).toHaveLength(2);
 });
+
+it("handles simultaneous requests at the production connection-pool limit", async () => {
+  const limited = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5, connectionTimeoutMillis: 1000 });
+  try {
+    const started = await startDemo(limited);
+    const session = await getDemoSession(limited, request(started.token));
+    const results = await Promise.all(Array.from({ length: 5 }, () => importNextDemoStep(limited, session)));
+    expect(results.map((item) => item.importedStep).sort()).toEqual([1, 2, 3, 4, 5]);
+  } finally { await limited.end(); }
+});

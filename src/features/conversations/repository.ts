@@ -1,5 +1,6 @@
 import type pg from "pg";
 import { parseMetadata, type Correction, type PreparedImport } from "./schema";
+import { AppError } from "@/server/http";
 
 type Queryable = Pick<pg.Pool, "query" | "connect">;
 
@@ -24,22 +25,26 @@ function mapConversation(row: Record<string, unknown>) {
 const columns = "id, source_type, title, project, participants, conversation_at, timezone, raw_content, display_text, content_hash, status, imported_at, updated_at";
 const summaryColumns = "id, source_type, title, project, participants, conversation_at, timezone, content_hash, status, imported_at, updated_at";
 
-export class ConversationRepository {
-  constructor(private readonly db: Queryable) {}
-
-  async import(workspaceId: string, input: PreparedImport) {
+export async function importConversation(db: Pick<pg.Pool, "query">, workspaceId: string, input: PreparedImport) {
     const { metadata } = input;
-    await this.db.query("INSERT INTO workspaces (id, name, timezone) VALUES ($1, 'Private workspace', $2) ON CONFLICT (id) DO NOTHING", [workspaceId, metadata.timezone]);
-    const result = await this.db.query(
+    await db.query("INSERT INTO workspaces (id, name, timezone) VALUES ($1, 'Private workspace', $2) ON CONFLICT (id) DO NOTHING", [workspaceId, metadata.timezone]);
+    const result = await db.query(
       `INSERT INTO conversations (workspace_id, source_type, title, project, participants, conversation_at, timezone, raw_content, display_text, content_hash)
        VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10)
        ON CONFLICT (workspace_id, content_hash) DO NOTHING RETURNING ${columns}`,
       [workspaceId, metadata.sourceType, metadata.title, metadata.project, JSON.stringify(metadata.participants), metadata.conversationAt, metadata.timezone, input.rawContent, input.displayText, input.contentHash],
     );
     if (result.rows[0]) return { conversation: mapConversation(result.rows[0]), duplicate: false };
-    const existing = await this.db.query(`SELECT ${columns} FROM conversations WHERE workspace_id = $1 AND content_hash = $2`, [workspaceId, input.contentHash]);
+    const existing = await db.query(`SELECT ${columns} FROM conversations WHERE workspace_id = $1 AND content_hash = $2`, [workspaceId, input.contentHash]);
     if (!existing.rows[0]) throw new Error("Duplicate insert was not visible");
     return { conversation: mapConversation(existing.rows[0]), duplicate: true };
+}
+
+export class ConversationRepository {
+  constructor(private readonly db: Queryable) {}
+
+  async import(workspaceId: string, input: PreparedImport) {
+    return importConversation(this.db, workspaceId, input);
   }
 
   async list(workspaceId: string) {
@@ -71,6 +76,9 @@ export class ConversationRepository {
         conversationAt: correction.conversationAt ?? old.conversationAt,
         timezone: correction.timezone ?? old.timezone,
       };
+      if (correction.timezone && !correction.conversationAt) {
+        throw new AppError(400, "INVALID_METADATA", "Changing timezone requires a timestamp with a matching offset");
+      }
       if (correction.conversationAt) parseMetadata({ ...next, sourceType: old.sourceType });
       if (JSON.stringify(next) === JSON.stringify({ title: old.title, project: old.project, participants: old.participants, conversationAt: old.conversationAt, timezone: old.timezone })) {
         await client.query("COMMIT");

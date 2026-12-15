@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type pg from "pg";
 import { demoFixtures, demoMetadata } from "./fixtures";
-import { ConversationRepository } from "@/features/conversations/repository";
+import { importConversation } from "@/features/conversations/repository";
 import { prepareImport } from "@/features/conversations/schema";
 import { processConversation } from "@/features/extraction/service";
 import { getCommitment, listCommitments, reviewCandidate, editCandidate } from "@/features/ledger/service";
@@ -52,8 +52,8 @@ export async function importNextDemoStep(db: pg.Pool, session: { id: string; wor
     const index = locked.rows[0].next_step as number;
     if (index >= demoFixtures.length) throw new AppError(409, "DEMO_COMPLETE", "All demo conversations are imported");
     const fixture = demoFixtures[index];
-    const imported = await new ConversationRepository(db).import(session.workspace_id, prepareImport(demoMetadata(index), fixture.content));
-    await processConversation(db, session.workspace_id, imported.conversation.id, "demo");
+    const imported = await importConversation(client, session.workspace_id, prepareImport(demoMetadata(index), fixture.content));
+    await processConversation(db, session.workspace_id, imported.conversation.id, "demo", undefined, client);
     await client.query("UPDATE demo_sessions SET next_step=next_step+1 WHERE id=$1", [session.id]);
     await client.query("COMMIT");
     return { importedStep: index + 1, conversationId: imported.conversation.id };
