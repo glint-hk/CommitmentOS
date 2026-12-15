@@ -1,0 +1,50 @@
+import pg from "pg";
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { getDemoSession, getDemoState, importNextDemoStep, requireSameOrigin, reviewDemoCandidate, startDemo } from "../../src/demo/session";
+
+const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+beforeAll(() => { if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required"); });
+afterAll(async () => { await db.end(); });
+const origin = "http://localhost:3000";
+const request = (token?: string) => new Request(`${origin}/api/demo/state`, { headers: token ? { cookie: `commitmentos_demo=${token}` } : {} });
+
+it("isolates browser demo sessions and requires same origin for mutations", async () => {
+  const a = await startDemo(db);
+  const b = await startDemo(db);
+  expect(a.workspaceId).not.toBe(b.workspaceId);
+  expect((await getDemoSession(db, request(a.token))).workspace_id).toBe(a.workspaceId);
+  await expect(getDemoSession(db, request())).rejects.toMatchObject({ code: "NO_DEMO_SESSION" });
+  await expect(getDemoSession(db, request("wrong"))).rejects.toMatchObject({ code: "NO_DEMO_SESSION" });
+  expect(() => requireSameOrigin(new Request(`${origin}/api/demo/step`, { headers: { origin } }))).not.toThrow();
+  expect(() => requireSameOrigin(new Request(`${origin}/api/demo/step`, { headers: { origin: "https://elsewhere.test" } }))).toThrow();
+  const sessionA = await getDemoSession(db, request(a.token));
+  await importNextDemoStep(db, sessionA);
+  expect((await getDemoState(db, await getDemoSession(db, request(a.token)))).conversations).toHaveLength(1);
+  expect((await getDemoState(db, await getDemoSession(db, request(b.token)))).conversations).toHaveLength(0);
+});
+
+it("runs the reviewed five-step demo to one closed commitment", async () => {
+  const started = await startDemo(db);
+  const session = () => getDemoSession(db, request(started.token));
+  let commitmentId = "";
+  for (let step = 0; step < 5; step++) {
+    await importNextDemoStep(db, await session());
+    const state = await getDemoState(db, await session());
+    expect(state.nextStep).toBe(step + 1);
+    const pending = state.candidates.filter((item) => item.status === "pending");
+    for (const candidate of pending) {
+      if (candidate.kind === "scope_requested") {
+        await expect(reviewDemoCandidate(db, await session(), candidate.id, "approve")).rejects.toMatchObject({ code: "REQUEST_NOT_PROMISE" });
+        await reviewDemoCandidate(db, await session(), candidate.id, "reject");
+      } else {
+        const result = await reviewDemoCandidate(db, await session(), candidate.id, "approve", step ? commitmentId : undefined);
+        commitmentId = result.commitmentId!;
+      }
+    }
+  }
+  const state = await getDemoState(db, await session());
+  expect(state.commitments).toHaveLength(1);
+  expect(state.commitments[0].commitment).toMatchObject({ status: "closed", original_due_date: "2026-12-11", current_due_date: "2026-12-14" });
+  expect(state.commitments[0].events).toHaveLength(5);
+  await expect(importNextDemoStep(db, await session())).rejects.toMatchObject({ code: "DEMO_COMPLETE" });
+});
