@@ -18,3 +18,5 @@ Read `GOALS.md`, `PLAN.md`, and `PROGRESS.md` before changing code. Read the rel
 - Add tests for behavior and failure cases. Do not weaken checks to make a build pass.
 
 `PLAN.md` defines the delivery order; `docs/product/problem-discovery.md` records current hypotheses. Architecture choices remain provisional until the Design stage.
+
+Current commands: `npm run dev`, `npm run db:migrate`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:integration`, `npm run build`, and `npm run verify`. Database integration tests require `DATABASE_URL` and a migrated PostgreSQL database.
