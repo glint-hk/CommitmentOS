@@ -122,3 +122,28 @@ it("does not record a consultant statement as recipient acceptance", async () =>
   const decisions = await db.query("SELECT next_value FROM candidate_review_decisions WHERE candidate_id=$1", [ambiguous.rows[0].id]);
   expect(decisions.rows[0].next_value).toEqual({ recipientAttribution: "human_confirmed" });
 });
+
+it("rejects database mutation of accepted history and supporting evidence", async () => {
+  const other = crypto.randomUUID();
+  const imported = await new ConversationRepository(db).import(other, prepareImport(demoMetadata(0), demoFixtures[0].content));
+  const candidate = (await processConversation(db, other, imported.conversation.id, "demo")).candidates[0];
+  await reviewCandidate(db, other, candidate.id, "approve");
+  const event = await db.query("SELECT id,evidence_quote FROM commitment_events WHERE candidate_id=$1", [candidate.id]);
+  const decision = await db.query("SELECT id FROM candidate_review_decisions WHERE candidate_id=$1", [candidate.id]);
+  const client = await db.connect();
+  try {
+    const blocked = async (sql: string, id: string) => {
+      await client.query("BEGIN");
+      await expect(client.query(sql, [id])).rejects.toMatchObject({ code: "P0001" });
+      await client.query("ROLLBACK");
+    };
+    await blocked("UPDATE commitment_events SET evidence_quote='tampered' WHERE id=$1", event.rows[0].id);
+    await blocked("DELETE FROM commitment_events WHERE id=$1", event.rows[0].id);
+    await blocked("UPDATE conversations SET display_text='tampered' WHERE id=$1", imported.conversation.id);
+    await blocked("UPDATE conversations SET project='tampered' WHERE id=$1", imported.conversation.id);
+    await blocked("UPDATE conversations SET status='pending' WHERE id=$1", imported.conversation.id);
+    await blocked("UPDATE candidate_events SET title='tampered' WHERE id=$1", candidate.id);
+    await blocked("UPDATE candidate_review_decisions SET actor='tampered' WHERE id=$1", decision.rows[0].id);
+  } finally { client.release(); }
+  expect((await db.query("SELECT evidence_quote FROM commitment_events WHERE id=$1", [event.rows[0].id])).rows[0].evidence_quote).toBe(event.rows[0].evidence_quote);
+});

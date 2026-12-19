@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { AppError } from "@/server/http";
 import { transition, type CommitmentState, type EventInput, type EventType } from "./domain";
 import { verifyRecipientAttribution } from "./attribution";
+import { sourceFieldConfirmationReason } from "@/features/extraction/types";
 
 export async function editCandidate(db: pg.Pool, workspaceId: string, candidateId: string, changes: {
   title?: string; ownerName?: string | null; recipientName?: string | null; dueDate?: string | null;
@@ -62,7 +63,7 @@ async function updateProjection(client: pg.PoolClient, workspaceId: string, comm
   );
 }
 
-export async function reviewCandidate(db: pg.Pool, workspaceId: string, candidateId: string, action: "approve" | "reject", actor = "operator", recipientConfirmed = false) {
+export async function reviewCandidate(db: pg.Pool, workspaceId: string, candidateId: string, action: "approve" | "reject", actor = "operator", recipientConfirmed = false, sourceFieldsConfirmed = false) {
   const client = await db.connect();
   try {
     await client.query("BEGIN");
@@ -92,6 +93,8 @@ export async function reviewCandidate(db: pg.Pool, workspaceId: string, candidat
       return { commitmentId: null, alreadyReviewed: false };
     }
     if (candidate.kind === "scope_requested") throw new AppError(409, "REQUEST_NOT_PROMISE", "A request cannot be approved as a promise");
+    const needsSourceConfirmation = (candidate.review_reasons as string[]).includes(sourceFieldConfirmationReason);
+    if (needsSourceConfirmation && !sourceFieldsConfirmed) throw new AppError(409, "SOURCE_FIELD_CONFIRMATION_REQUIRED", "Confirm model-derived fields against the source before approval");
     let type = eventType[candidate.kind];
     let commitmentId = candidate.linked_commitment_id as string | null;
     if (candidate.kind === "new_commitment" && commitmentId) type = "MATCH_CONFIRMED";
@@ -126,7 +129,8 @@ export async function reviewCandidate(db: pg.Pool, workspaceId: string, candidat
         previous ? JSON.stringify(previous) : null, JSON.stringify(next), actor, candidate.conversation_at],
     );
     await client.query("UPDATE candidate_events SET status='approved' WHERE workspace_id=$1 AND id=$2", [workspaceId, candidateId]);
-    await client.query("INSERT INTO candidate_review_decisions (workspace_id,candidate_id,action,actor,next_value) VALUES ($1,$2,'approved',$3,$4::jsonb)", [workspaceId, candidateId, actor, attribution ? JSON.stringify({ recipientAttribution: attribution }) : null]);
+    const reviewEvidence = { ...(attribution ? { recipientAttribution: attribution } : {}), ...(needsSourceConfirmation ? { sourceFieldsConfirmed: true } : {}) };
+    await client.query("INSERT INTO candidate_review_decisions (workspace_id,candidate_id,action,actor,next_value) VALUES ($1,$2,'approved',$3,$4::jsonb)", [workspaceId, candidateId, actor, Object.keys(reviewEvidence).length ? JSON.stringify(reviewEvidence) : null]);
     await client.query("COMMIT");
     return { commitmentId, alreadyReviewed: false, state: next };
   } catch (error) { await client.query("ROLLBACK"); throw error; } finally { client.release(); }

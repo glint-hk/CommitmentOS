@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { demoFixtures, demoMetadata, demoProject } from "../../src/demo/fixtures";
 import { FixtureProvider } from "../../src/features/extraction/fixture";
 import { OpenAIProvider } from "../../src/features/extraction/openai";
-import { validateExtraction } from "../../src/features/extraction/types";
+import { groundModelAttributes, sourceFieldConfirmationReason, validateExtraction } from "../../src/features/extraction/types";
 
 const source = (index: number) => ({
   id: crypto.randomUUID(), sourceType: "chat", project: demoProject,
@@ -30,6 +30,20 @@ describe("extraction boundary", () => {
     const event = { kind: "new_commitment", title: "Analysis", owner: "A", recipient: "B", dueDate: "2026-12-11", quote: "Missing", quoteStart: 0, quoteEnd: 7 };
     expect(() => validateExtraction({ events: [event] }, "Different text")).toThrow();
     expect(() => validateExtraction({ events: [{ ...event, quote: "Different", quoteEnd: 9, dueDate: "2026-02-30" }] }, "Different text")).toThrow();
+  });
+
+  it("does not promote unsupported model attributes from a valid quotation", () => {
+    const event = validateExtraction({ events: [{
+      kind: "new_commitment", title: "Analysis", owner: "Invented", recipient: "Unknown",
+      dueDate: "2030-01-01", quote: "Client: No deadline was agreed.", quoteStart: 0, quoteEnd: 31,
+    }] }, "Client: No deadline was agreed.")[0];
+    const result = groundModelAttributes(event);
+    expect(result.draft).toMatchObject({ owner: null, recipient: null, dueDate: null });
+    expect(result.reasons).toHaveLength(3);
+    const supported = groundModelAttributes({ ...event, owner: "Client", dueDate: null });
+    expect(supported.draft.owner).toBe("Client");
+    expect(supported.reasons).toContain(sourceFieldConfirmationReason);
+    expect(groundModelAttributes({ ...event, owner: "Clien", recipient: null, dueDate: null }).draft.owner).toBeNull();
   });
 
   it("requires a configured live model and key", async () => {

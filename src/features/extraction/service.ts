@@ -2,7 +2,7 @@ import type pg from "pg";
 import { AppError } from "@/server/http";
 import { FixtureProvider } from "./fixture";
 import { OpenAIProvider } from "./openai";
-import { promptVersion, reviewReasons, validateExtraction, type ExtractionProvider, type SourceConversation } from "./types";
+import { groundModelAttributes, promptVersion, reviewReasons, validateExtraction, type ExtractionProvider, type SourceConversation } from "./types";
 
 type Queryable = Pick<pg.Pool, "query" | "connect">;
 
@@ -32,11 +32,13 @@ export async function processConversation(db: Queryable, workspaceId: string, id
     const client = transactionClient ?? await db.connect();
     try {
       if (!transactionClient) await client.query("BEGIN");
-      for (const [index, draft] of drafts.entries()) {
+      for (const [index, extracted] of drafts.entries()) {
+        const grounded = mode === "live" ? groundModelAttributes(extracted) : { draft: extracted, reasons: [] };
+        const { draft } = grounded;
         await client.query(
           `INSERT INTO candidate_events (workspace_id, conversation_id, event_index, kind, title, owner_name, recipient_name, due_date, quote, quote_start, quote_end, review_reasons)
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb) ON CONFLICT (conversation_id, event_index) DO NOTHING`,
-          [workspaceId, id, index, draft.kind, draft.title, draft.owner, draft.recipient, draft.dueDate, draft.quote, draft.quoteStart, draft.quoteEnd, JSON.stringify(reviewReasons(draft))],
+          [workspaceId, id, index, draft.kind, draft.title, draft.owner, draft.recipient, draft.dueDate, draft.quote, draft.quoteStart, draft.quoteEnd, JSON.stringify([...reviewReasons(draft), ...grounded.reasons])],
         );
       }
       await client.query("UPDATE conversations SET status = 'processed', updated_at = now() WHERE id = $1 AND workspace_id = $2", [id, workspaceId]);

@@ -24,3 +24,13 @@ it("keeps weak identity as a suggestion for human review", () => {
   expect(result).toHaveLength(1);
   expect(result[0].score).toBe(70);
 });
+
+it("does not suggest recurring same-named work years after the last event", () => {
+  const dated = { ...candidate, conversationAt: "2028-12-10T10:00:00Z" };
+  const result = rankMatches(dated, [
+    { ...candidate, id: "old", lastEventAt: "2026-12-10T10:00:00Z" },
+    { ...candidate, id: "recent", lastEventAt: "2028-12-09T10:00:00Z" },
+  ]);
+  expect(result.map((item) => item.commitmentId)).toEqual(["recent"]);
+  expect(result[0].reasons).toContain("Source dates are within 180 days");
+});

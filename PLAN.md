@@ -9,14 +9,14 @@ This is the task order for the 15–19 December 2026 window. The eight stage nam
 | 03 | Design | Specify access model, domain events/transitions, persistence, reconciliation, AI/evidence contracts, UX flow, security boundaries, and ADRs; obtain product-owner checkpoint | Complete with default access model; owner review pending |
 | 04 | Build | Scaffold TypeScript application, database migrations, commands, configuration, and CI baseline | Complete |
 | 05 | Build | Import pasted text, TXT, and demo JSON with metadata, duplicate detection, and preserved originals | Complete for private API; demo UI and processing pending |
-| 06 | Build | Extract structured candidate events with source validation, date handling, and fixture/live adapters | Complete locally; live API unverified |
-| 07 | Build | Reconcile within a workspace, prioritize avoiding false merges, and permit manual correction | Complete as suggestions and manual link API; approval pending |
-| 08 | Build | Append accepted events, validate transitions, atomically project state, and rebuild safely | Complete for flagship lifecycle; additional event types pending |
+| 06 | Build | Extract structured candidate events with source validation, date handling, and fixture/live adapters | Exact fixtures and conservative model-field holds verified locally; live API unverified |
+| 07 | Build | Reconcile within a workspace, prioritize avoiding false merges, and permit manual correction | Workspace/time-filtered suggestions and manual link API verified; full source-identity reconciliation pending |
+| 08 | Build | Append accepted events, validate transitions, atomically project state, and rebuild safely | Flagship lifecycle and DB evidence guards verified; additional event types pending |
 | 09 | Build | Deliver import, review inbox, commitment detail/evidence timeline, and data-backed dashboard | Complete for synthetic demo; private import remains API-only |
 | 10 | Build | Complete routine UI states, accessibility basics, and usage documentation | Complete for synthetic demo; formal accessibility audit pending |
 | 11 | Test | Run unit/integration/end-to-end/security tests and held-out evaluation; fix observed failures | Complete locally; live-model and human-review metrics unavailable |
 | 12 | Test | Compare Codex effort configurations and runtime model configurations on controlled, identical inputs | Protocol recorded; paired runs blocked by unobservable settings and no live API configuration |
-| 13 | Review | Obtain independent diff-based security/code review; fix and verify material findings | Source-based independent review completed; acceptance attribution and closed-deadline defects fixed; other material findings pending |
+| 13 | Review | Obtain independent diff-based security/code review; fix and verify material findings | Assistant-led skeptical review and local remediations recorded; external human reviewer and production hardening pending |
 | 14 | Deploy | Verify build, runnable release, health/smoke checks, and recovery instructions; deploy if authorized and available | Local release verified; external deployment unavailable and blocked by production risks |
 | 15 | Automate | Execute idempotent digest job with authentication, retry handling, and observed run evidence | Local authenticated execution and retries verified; scheduler not installed |
 | 16 | Release | Finish evidence index, actual screenshots, scripts, limitations, release notes, and submission checklist | Local pack complete; exportable screenshots and final submission pending |
@@ -27,4 +27,4 @@ This is the task order for the 15–19 December 2026 window. The eight stage nam
 
 **P1 after P0 reliability:** follow-up drafting, richer analytics, search/filtering, export, dependency visualization, and more import formats. **Out of scope:** live communication integrations, autonomous sending, meeting bots, billing, enterprise SSO/administration, and native mobile apps.
 
-**Current next actionable task:** Continue Session 13 review remediation with semantic validation of model-derived owner, recipient, and due date before approval. Then address database event immutability and public-demo abuse/retention controls. Session 12 paired runs need actual model/effort settings. External production release awaits access and hosting work.
+**Current next actionable task:** Complete remaining Session 13 production gates: a restricted database application role, private-data retention/deletion policy, scheduled demo cleanup, and external human review. Then run a hosted smoke and restore rehearsal for Session 14. Session 12 paired runs need actual model/effort settings and live API access. Session 16 needs exportable screenshots and official submission requirements.

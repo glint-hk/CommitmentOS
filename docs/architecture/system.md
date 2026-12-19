@@ -48,6 +48,8 @@ Candidate → active only after review. Active/in progress → reported complete
 
 For deadline and completion acceptance, the approval service checks an identifiable source-line speaker against the commitment recipient. An explicit different speaker blocks approval even if the reviewer confirms. When source text does not identify a speaker, the private review API requires `recipientConfirmed: true` and records that human attribution in the review audit. Closing a reported commitment supersedes any pending deadline proposal in the recorded next state; a closed commitment cannot accept a later deadline revision.
 
+Review remediation added PostgreSQL guards against updates and deletes of commitment events, approved candidates, and review/match decisions, and against changes to conversation source text. Processed conversation metadata is frozen. Expired synthetic demo workspaces have a narrow deletion exception for retention cleanup. These triggers protect against ordinary data writes; the migration owner can still change database definitions, so a separate restricted application role remains a production hardening task.
+
 The five demo conversations must produce one commitment, original date 11 December 2026, a proposed 14 December date, accepted revision, reported completion, then accepted closure. The competitor-comparison request remains a request until separately accepted. Out-of-order ingestion must reconcile by conversation timestamp and source identity rather than blindly applying arrival order; ambiguous corrections go to review.
 
 ```mermaid
@@ -71,6 +73,8 @@ Initial UI flow: Overview → Import conversation → Review inbox → Commitmen
 AI output is schema-validated candidate data, never an accepted event. Each candidate must carry `conversationId`, event type, owner/recipient nullable, deadline with precision and timezone or null, exact quotation, source offsets/message ID, and review reasons. Verify quotation and offsets against stored text; unsupported output is rejected or held for review. Treat transcript instructions as data. Store model/prompt version, duration and errors without raw private text in logs.
 
 Reconciliation first filters by workspace, owner/recipient where known, temporal context and candidate deliverable. Rank with deterministic text similarity. Use a stronger model only when measured need and ambiguity justify it. A suggested match includes explanation and evidence; false merges are worse than duplicate candidates, so weak matches require human selection. Never send the whole database to a model.
+
+The current suggestion implementation suppresses matches when source timestamps are more than 180 days from the linked commitment's latest event. Manual links can still handle long-running work. This is a conservative suggestion rule, not a full source-identity reconciliation engine.
 
 ## Security and operations
 

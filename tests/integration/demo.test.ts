@@ -82,3 +82,20 @@ it("handles simultaneous requests at the production connection-pool limit", asyn
     expect(results.map((item) => item.importedStep).sort()).toEqual([1, 2, 3, 4, 5]);
   } finally { await limited.end(); }
 });
+
+it("purges an expired synthetic workspace and its ledger history", async () => {
+  const privateWorkspace = crypto.randomUUID();
+  await db.query("INSERT INTO workspaces (id,name,timezone) VALUES ($1,'Private control','Asia/Kolkata')", [privateWorkspace]);
+  const started = await startDemo(db);
+  const session = await getDemoSession(db, request(started.token));
+  await importNextDemoStep(db, session);
+  const state = await getDemoState(db, await getDemoSession(db, request(started.token)));
+  await reviewDemoCandidate(db, session, state.candidates[0].id, "approve");
+  await db.query("UPDATE demo_sessions SET expires_at=now()-interval '1 second' WHERE id=$1", [session.id]);
+  await db.query("SELECT cleanup_expired_demo_workspaces(100)");
+  for (const table of ["workspaces", "demo_sessions", "conversations", "candidate_events", "commitments", "commitment_events", "candidate_review_decisions"]) {
+    const result = await db.query(`SELECT count(*)::int AS count FROM ${table} WHERE ${table === "workspaces" ? "id" : "workspace_id"}=$1`, [started.workspaceId]);
+    expect(result.rows[0].count).toBe(0);
+  }
+  expect((await db.query("SELECT count(*)::int AS count FROM workspaces WHERE id=$1", [privateWorkspace])).rows[0].count).toBe(1);
+});

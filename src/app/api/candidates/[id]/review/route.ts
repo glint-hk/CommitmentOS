@@ -17,9 +17,9 @@ export async function POST(request: Request, context: Context) {
     let payload: unknown;
     try { payload = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body)); }
     catch { throw new AppError(400, "INVALID_JSON", "Review request is invalid"); }
-    const parsed = z.object({ action: z.enum(["approve", "reject"]), recipientConfirmed: z.boolean().optional() }).strict().safeParse(payload);
+    const parsed = z.object({ action: z.enum(["approve", "reject"]), recipientConfirmed: z.boolean().optional(), sourceFieldsConfirmed: z.boolean().optional() }).strict().safeParse(payload);
     if (!parsed.success) throw new AppError(400, "INVALID_REVIEW", "Select approve or reject");
-    const result = await reviewCandidate(getPool(), workspaceId, id, parsed.data.action, "operator", parsed.data.recipientConfirmed);
+    const result = await reviewCandidate(getPool(), workspaceId, id, parsed.data.action, "operator", parsed.data.recipientConfirmed, parsed.data.sourceFieldsConfirmed);
     return NextResponse.json(result, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) { return errorResponse(error); }
 }

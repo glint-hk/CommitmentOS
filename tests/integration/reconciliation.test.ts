@@ -5,6 +5,7 @@ import { ConversationRepository } from "../../src/features/conversations/reposit
 import { prepareImport } from "../../src/features/conversations/schema";
 import { processConversation } from "../../src/features/extraction/service";
 import { getMatchSuggestions, setCandidateLink } from "../../src/features/reconciliation/service";
+import { reviewCandidate } from "../../src/features/ledger/service";
 
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const workspaceId = crypto.randomUUID();
@@ -41,4 +42,20 @@ it("rejects linking to another workspace's commitment", async () => {
   await expect(setCandidateLink(db, workspaceId, candidateId, other.rows[0].id)).rejects.toMatchObject({ code: "NOT_FOUND" });
   const suggestions = await getMatchSuggestions(db, workspaceId, candidateId);
   expect(suggestions.suggestions.some((item) => item.commitmentId === other.rows[0].id)).toBe(false);
+});
+
+it("does not suggest a years-old commitment for new recurring work", async () => {
+  const otherWorkspace = crypto.randomUUID();
+  const first = await new ConversationRepository(db).import(otherWorkspace, prepareImport(demoMetadata(0), demoFixtures[0].content));
+  const firstCandidate = (await processConversation(db, otherWorkspace, first.conversation.id, "demo")).candidates[0];
+  const created = await reviewCandidate(db, otherWorkspace, firstCandidate.id, "approve");
+  const metadata = { ...demoMetadata(1), conversationAt: "2028-12-11T11:00:00+05:30" };
+  const future = await new ConversationRepository(db).import(otherWorkspace, prepareImport(metadata, "Consultant: I need until Monday to finish the pricing analysis."));
+  const provider = { name: "test-model", model: "stub", extract: async (source: { displayText: string }) => ({ events: [{
+    kind: "revision_proposed", title: "Final pricing analysis", owner: "Consultant", recipient: "Client", dueDate: "2028-12-14",
+    quote: source.displayText, quoteStart: 0, quoteEnd: source.displayText.length,
+  }] }) };
+  const candidate = (await processConversation(db, otherWorkspace, future.conversation.id, "live", provider)).candidates[0];
+  const matches = await getMatchSuggestions(db, otherWorkspace, candidate.id);
+  expect(matches.suggestions.some((item) => item.commitmentId === created.commitmentId)).toBe(false);
 });

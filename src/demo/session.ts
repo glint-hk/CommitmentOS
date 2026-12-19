@@ -11,6 +11,13 @@ import { listDigests } from "@/features/digest/service";
 
 const cookieName = "commitmentos_demo";
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
+const demoLimits = { maxRecent: 30, maxActive: 200 };
+
+export function enforceDemoCapacity(active: number, recent: number, limits = demoLimits) {
+  if (active >= limits.maxActive || recent >= limits.maxRecent) {
+    throw new AppError(429, "DEMO_CAPACITY", "Demo capacity is temporarily full. Try again later");
+  }
+}
 
 export function requireSameOrigin(request: Request) {
   const origin = request.headers.get("origin");
@@ -23,6 +30,12 @@ export async function startDemo(db: pg.Pool) {
   const client = await db.connect();
   try {
     await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(539, 1)");
+    const capacity = await client.query(
+      "SELECT count(*) FILTER (WHERE expires_at > now())::int AS active, count(*) FILTER (WHERE created_at > now() - interval '1 minute')::int AS recent FROM demo_sessions",
+    );
+    enforceDemoCapacity(capacity.rows[0].active, capacity.rows[0].recent);
+    await client.query("SELECT cleanup_expired_demo_workspaces(25)");
     await client.query("INSERT INTO workspaces (id,name,timezone) VALUES ($1,'Synthetic demo','Asia/Kolkata')", [workspaceId]);
     await client.query("INSERT INTO demo_sessions (workspace_id,token_hash,expires_at) VALUES ($1,$2,now() + interval '1 day')", [workspaceId, hash(token)]);
     await client.query("COMMIT");

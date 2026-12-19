@@ -57,6 +57,22 @@ export function validateExtraction(value: unknown, text: string): CandidateDraft
   return parsed.data.events;
 }
 
+export const sourceFieldConfirmationReason = "Confirm model-derived fields against source";
+
+export function groundModelAttributes(event: CandidateDraft): { draft: CandidateDraft; reasons: string[] } {
+  const reasons: string[] = [];
+  const inQuote = (value: string) => {
+    const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}(?=$|[^\\p{L}\\p{N}])`, "iu").test(event.quote);
+  };
+  const draft = { ...event };
+  if (draft.owner && !inQuote(draft.owner)) { draft.owner = null; reasons.push("Model owner was not in the supporting quote"); }
+  if (draft.recipient && !inQuote(draft.recipient)) { draft.recipient = null; reasons.push("Model recipient was not in the supporting quote"); }
+  if (draft.dueDate && !inQuote(draft.dueDate)) { draft.dueDate = null; reasons.push("Model due date was not literal in the supporting quote"); }
+  if (draft.owner || draft.recipient || draft.dueDate) reasons.push(sourceFieldConfirmationReason);
+  return { draft, reasons };
+}
+
 export function reviewReasons(event: CandidateDraft): string[] {
   const reasons: string[] = [];
   if (!event.owner) reasons.push("Owner needs clarification");
