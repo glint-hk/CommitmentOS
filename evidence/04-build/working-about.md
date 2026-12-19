@@ -20,3 +20,9 @@
 ## Limits
 
 The working card was verified for one delayed import path; other action titles were checked in source and covered by the shared action handler, not individually delayed in a browser. This is a manual visual and behavior check, not a formal accessibility audit. Screenshots were viewed but not saved. No live Gemini extraction was exercised. Exact active model ID and reasoning effort: not available; the operator should record the actual configuration.
+
+## Commit, visibility, and hosted result
+
+- Commit `b35d7f7` (`Add working feedback and CommitmentOS About view`) was pushed to `origin/main`; local HEAD and `origin/main` matched afterward, and the worktree was clean. The staged diff had no whitespace errors, and a targeted credential-pattern scan found no matches in the staged changes.
+- Before pushing, `gh repo view glint-hk/CommitmentOS --json visibility` unexpectedly returned `PUBLIC`. The user had previously requested a private repository. `gh repo edit glint-hk/CommitmentOS --visibility private --accept-visibility-change-consequences` exited 0, and a repeat visibility query returned `PRIVATE` before `git push origin main`. This does not undo any prior public access or copies; the duration and reach of that exposure were not established.
+- `vercel inspect` reported the new production deployment Ready and listed `https://commitmentos-rust.vercel.app` as an alias. A production `/api/ready` request returned HTTP 200. In the hosted browser, the landing page showed the About CommitmentOS link; selecting it changed the URL to `#about-commitmentos` and visibly displayed the explanation and three-step section. The hosted full lifecycle was not rerun for this UI-only commit.
