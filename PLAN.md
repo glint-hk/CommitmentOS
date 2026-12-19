@@ -16,9 +16,9 @@ This is the task order for the 15–19 December 2026 window. The eight stage nam
 | 10 | Build | Complete routine UI states, accessibility basics, and usage documentation | Complete for synthetic demo; formal accessibility audit pending |
 | 11 | Test | Run unit/integration/end-to-end/security tests and held-out evaluation; fix observed failures | Complete locally; live-model and human-review metrics unavailable |
 | 12 | Test | Compare Codex effort configurations and runtime model configurations on controlled, identical inputs | Protocol recorded; paired runs blocked by unobservable settings and no live API configuration |
-| 13 | Review | Obtain independent diff-based security/code review; fix and verify material findings | Assistant-led skeptical review and local remediations recorded; external human reviewer and production hardening pending |
-| 14 | Deploy | Verify build, runnable release, health/smoke checks, and recovery instructions; deploy if authorized and available | Local release verified; external deployment unavailable and blocked by production risks |
-| 15 | Automate | Execute idempotent digest job with authentication, retry handling, and observed run evidence | Local authenticated execution and retries verified; scheduler not installed |
+| 13 | Review | Obtain independent diff-based security/code review; fix and verify material findings | Assistant-led skeptical review and hardening recorded; external human reviewer and retention-policy review pending |
+| 14 | Deploy | Verify build, runnable release, health/smoke checks, and recovery instructions; deploy if authorized and available | Neon-backed Vercel production deployed; hosted readiness and five-conversation smoke passed; restore rehearsal pending |
+| 15 | Automate | Execute idempotent digest job with authentication, retry handling, and observed run evidence | Local authenticated digest/retries verified; daily cleanup cron deployed but no scheduled execution observed |
 | 16 | Release | Finish evidence index, actual screenshots, scripts, limitations, release notes, and submission checklist | Local pack complete; exportable screenshots and final submission pending |
 
 **Day allocation:** Day 1: 01–04; Day 2: 05–08; Day 3: 09–10; Day 4: 11–13; Day 5: 14–16. This is a target, not a claim of elapsed work.
@@ -27,4 +27,4 @@ This is the task order for the 15–19 December 2026 window. The eight stage nam
 
 **P1 after P0 reliability:** follow-up drafting, richer analytics, search/filtering, export, dependency visualization, and more import formats. **Out of scope:** live communication integrations, autonomous sending, meeting bots, billing, enterprise SSO/administration, and native mobile apps.
 
-**Current next actionable task:** Deploy the verified Neon-connected build and run the hosted five-conversation smoke for Session 14. Confirm the daily cleanup invocation and review the 30-day whole-workspace retention tradeoff before enabling private imports. An external human security review and restore rehearsal remain open. Session 12 paired runs need actual model/effort settings and a successful live API evaluation. Session 16 needs exportable screenshots and official submission requirements.
+**Current next actionable task:** Confirm an actual scheduled cleanup run, review the 30-day whole-workspace retention tradeoff before enabling private imports, and perform an independent human security review and restore rehearsal. The Neon-connected hosted five-conversation smoke passed. Session 12 paired runs need actual model/effort settings and an authorized live API evaluation. Session 16 needs exportable screenshots and official submission requirements.
