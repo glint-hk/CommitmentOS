@@ -27,6 +27,8 @@ Token values are copied from the rollout's per-response `usage` fields and summe
 
 The active turn at capture time has no completion event; its elapsed duration and final response are not available in this snapshot. Message times come from the message creation timestamp when present, otherwise the rollout record timestamp. They are UTC. Turn start/end and latency fields are copied from recorded task events. Absence of a value means `not available`, not zero.
 
+The commit list ends at the capture point. The commit that adds this pack, and any later commits, cannot appear in a pre-commit snapshot; regenerate after submission if you need a later cutoff.
+
 ## Observed Codex capabilities
 
 The records show repository and terminal orchestration through `exec`, browser interaction through `js`, user clarification through `request_user_input_async`, plus wait/sleep operations and one model-list lookup. The repository's [stage evidence](../README.md), [Git commits](commits.csv), and [tool events](tool-events.csv) provide the concrete actions. These are observed tools used on this project, not a catalogue of every Codex capability. Internal guardian-review sessions are separately identified; their message content is excluded.
