@@ -2,6 +2,7 @@ import type pg from "pg";
 import { isDeepStrictEqual } from "node:util";
 import { AppError } from "@/server/http";
 import { transition, type CommitmentState, type EventInput, type EventType } from "./domain";
+import { verifyRecipientAttribution } from "./attribution";
 
 export async function editCandidate(db: pg.Pool, workspaceId: string, candidateId: string, changes: {
   title?: string; ownerName?: string | null; recipientName?: string | null; dueDate?: string | null;
@@ -61,7 +62,7 @@ async function updateProjection(client: pg.PoolClient, workspaceId: string, comm
   );
 }
 
-export async function reviewCandidate(db: pg.Pool, workspaceId: string, candidateId: string, action: "approve" | "reject", actor = "operator") {
+export async function reviewCandidate(db: pg.Pool, workspaceId: string, candidateId: string, action: "approve" | "reject", actor = "operator", recipientConfirmed = false) {
   const client = await db.connect();
   try {
     await client.query("BEGIN");
@@ -103,6 +104,10 @@ export async function reviewCandidate(db: pg.Pool, workspaceId: string, candidat
       if (previous.project.toLowerCase() !== String(candidate.project).toLowerCase()) throw new AppError(409, "PROJECT_MISMATCH", "Commitment belongs to a different project");
     }
     const input = inputFromCandidate(candidate, type);
+    let attribution: "source_speaker" | "human_confirmed" | null = null;
+    if (type === "DEADLINE_ACCEPTED" || type === "COMPLETION_ACCEPTED") {
+      attribution = verifyRecipientAttribution(candidate.display_text, candidate.quote_start, candidate.quote, previous?.recipientName ?? null, recipientConfirmed);
+    }
     const next = transition(previous, input);
     if (!commitmentId) {
       const created = await client.query(
@@ -121,7 +126,7 @@ export async function reviewCandidate(db: pg.Pool, workspaceId: string, candidat
         previous ? JSON.stringify(previous) : null, JSON.stringify(next), actor, candidate.conversation_at],
     );
     await client.query("UPDATE candidate_events SET status='approved' WHERE workspace_id=$1 AND id=$2", [workspaceId, candidateId]);
-    await client.query("INSERT INTO candidate_review_decisions (workspace_id,candidate_id,action,actor) VALUES ($1,$2,'approved',$3)", [workspaceId, candidateId, actor]);
+    await client.query("INSERT INTO candidate_review_decisions (workspace_id,candidate_id,action,actor,next_value) VALUES ($1,$2,'approved',$3,$4::jsonb)", [workspaceId, candidateId, actor, attribution ? JSON.stringify({ recipientAttribution: attribution }) : null]);
     await client.query("COMMIT");
     return { commitmentId, alreadyReviewed: false, state: next };
   } catch (error) { await client.query("ROLLBACK"); throw error; } finally { client.release(); }

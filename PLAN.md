@@ -16,7 +16,7 @@ This is the task order for the 15–19 December 2026 window. The eight stage nam
 | 10 | Build | Complete routine UI states, accessibility basics, and usage documentation | Complete for synthetic demo; formal accessibility audit pending |
 | 11 | Test | Run unit/integration/end-to-end/security tests and held-out evaluation; fix observed failures | Complete locally; live-model and human-review metrics unavailable |
 | 12 | Test | Compare Codex effort configurations and runtime model configurations on controlled, identical inputs | Protocol recorded; paired runs blocked by unobservable settings and no live API configuration |
-| 13 | Review | Obtain independent diff-based security/code review; fix and verify material findings | Source review and two fixes complete; independent reviewer pending |
+| 13 | Review | Obtain independent diff-based security/code review; fix and verify material findings | Source-based independent review completed; acceptance attribution and closed-deadline defects fixed; other material findings pending |
 | 14 | Deploy | Verify build, runnable release, health/smoke checks, and recovery instructions; deploy if authorized and available | Local release verified; external deployment unavailable and blocked by production risks |
 | 15 | Automate | Execute idempotent digest job with authentication, retry handling, and observed run evidence | Local authenticated execution and retries verified; scheduler not installed |
 | 16 | Release | Finish evidence index, actual screenshots, scripts, limitations, release notes, and submission checklist | Local pack complete; exportable screenshots and final submission pending |
@@ -27,4 +27,4 @@ This is the task order for the 15–19 December 2026 window. The eight stage nam
 
 **P1 after P0 reliability:** follow-up drafting, richer analytics, search/filtering, export, dependency visualization, and more import formats. **Out of scope:** live communication integrations, autonomous sending, meeting bots, billing, enterprise SSO/administration, and native mobile apps.
 
-**Current next actionable task:** Close the submission blockers in `evidence/submission-checklist.md`, starting with an independent security review and public-demo abuse/retention controls. Session 12 paired runs need actual model/effort settings. External production release awaits access and hosting work.
+**Current next actionable task:** Continue Session 13 review remediation with semantic validation of model-derived owner, recipient, and due date before approval. Then address database event immutability and public-demo abuse/retention controls. Session 12 paired runs need actual model/effort settings. External production release awaits access and hosting work.

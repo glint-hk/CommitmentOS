@@ -86,3 +86,39 @@ it("audits a human edit before accepting a candidate", async () => {
   const audit = await db.query("SELECT action FROM candidate_review_decisions WHERE candidate_id=$1", [candidate.id]);
   expect(audit.rows.map((row) => row.action).sort()).toEqual(["approved", "edited"]);
 });
+
+it("does not record a consultant statement as recipient acceptance", async () => {
+  const other = crypto.randomUUID();
+  const first = await new ConversationRepository(db).import(other, prepareImport(demoMetadata(0), demoFixtures[0].content));
+  const createdCandidate = (await processConversation(db, other, first.conversation.id, "demo")).candidates[0];
+  const created = await reviewCandidate(db, other, createdCandidate.id, "approve");
+  const second = await new ConversationRepository(db).import(other, prepareImport(demoMetadata(1), demoFixtures[1].content));
+  const proposal = (await processConversation(db, other, second.conversation.id, "demo")).candidates[0];
+  await setCandidateLink(db, other, proposal.id, created.commitmentId!);
+  await reviewCandidate(db, other, proposal.id, "approve");
+
+  const source = "Consultant: Monday is fine.";
+  const imported = await new ConversationRepository(db).import(other, prepareImport(demoMetadata(2), source));
+  const forged = await db.query(
+    `INSERT INTO candidate_events (workspace_id,conversation_id,event_index,kind,title,owner_name,recipient_name,due_date,quote,quote_start,quote_end,linked_commitment_id)
+     VALUES ($1,$2,0,'revision_accepted','Final pricing analysis','Consultant','Client','2026-12-14','Monday is fine.',12,27,$3) RETURNING id`,
+    [other, imported.conversation.id, created.commitmentId],
+  );
+  await expect(reviewCandidate(db, other, forged.rows[0].id, "approve", "operator", true)).rejects.toMatchObject({ code: "RECIPIENT_MISMATCH" });
+  const detail = await getCommitment(db, other, created.commitmentId!);
+  expect(detail.commitment.current_due_date).toBe("2026-12-11");
+  expect(detail.events.map((event) => event.type)).toEqual(["CREATED", "DEADLINE_PROPOSED"]);
+  expect((await db.query("SELECT status FROM candidate_events WHERE id=$1", [forged.rows[0].id])).rows[0].status).toBe("pending");
+
+  const ambiguousSource = "Monday is fine.";
+  const ambiguousConversation = await new ConversationRepository(db).import(other, prepareImport(demoMetadata(2), ambiguousSource));
+  const ambiguous = await db.query(
+    `INSERT INTO candidate_events (workspace_id,conversation_id,event_index,kind,title,owner_name,recipient_name,due_date,quote,quote_start,quote_end,linked_commitment_id)
+     VALUES ($1,$2,0,'revision_accepted','Final pricing analysis','Consultant','Client','2026-12-14',$3,0,15,$4) RETURNING id`,
+    [other, ambiguousConversation.conversation.id, ambiguousSource, created.commitmentId],
+  );
+  await expect(reviewCandidate(db, other, ambiguous.rows[0].id, "approve")).rejects.toMatchObject({ code: "RECIPIENT_CONFIRMATION_REQUIRED" });
+  expect((await reviewCandidate(db, other, ambiguous.rows[0].id, "approve", "operator", true)).state?.currentDueDate).toBe("2026-12-14");
+  const decisions = await db.query("SELECT next_value FROM candidate_review_decisions WHERE candidate_id=$1", [ambiguous.rows[0].id]);
+  expect(decisions.rows[0].next_value).toEqual({ recipientAttribution: "human_confirmed" });
+});

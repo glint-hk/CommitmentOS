@@ -46,6 +46,8 @@ erDiagram
 
 Candidate → active only after review. Active/in progress → reported complete only on a completion report. Reported complete → closed only after recipient acceptance or an explicitly labelled manual decision. Proposed deadline and scope changes are pending records, not state overwrites; recipient acceptance creates a separate event. Cancellation and reopening require explicit events. Due soon, overdue, blocked and pending acceptance are derived indicators, never replacement statuses. Reject impossible transitions, preserve previous values and source evidence, and rebuild current state by replaying ordered events.
 
+For deadline and completion acceptance, the approval service checks an identifiable source-line speaker against the commitment recipient. An explicit different speaker blocks approval even if the reviewer confirms. When source text does not identify a speaker, the private review API requires `recipientConfirmed: true` and records that human attribution in the review audit. Closing a reported commitment supersedes any pending deadline proposal in the recorded next state; a closed commitment cannot accept a later deadline revision.
+
 The five demo conversations must produce one commitment, original date 11 December 2026, a proposed 14 December date, accepted revision, reported completion, then accepted closure. The competitor-comparison request remains a request until separately accepted. Out-of-order ingestion must reconcile by conversation timestamp and source identity rather than blindly applying arrival order; ambiguous corrections go to review.
 
 ```mermaid

@@ -42,6 +42,7 @@ export function transition(previous: CommitmentState | null, event: EventInput):
     return { ...previous, proposedDueDate: event.dueDate };
   }
   if (event.type === "DEADLINE_ACCEPTED") {
+    if (!(["active", "in_progress", "reported_complete"] as Status[]).includes(previous.status)) invalid("A closed commitment cannot accept a deadline revision");
     if (!previous.proposedDueDate || event.dueDate !== previous.proposedDueDate) invalid("No matching deadline proposal is pending");
     return { ...previous, currentDueDate: previous.proposedDueDate, proposedDueDate: null };
   }
@@ -51,7 +52,7 @@ export function transition(previous: CommitmentState | null, event: EventInput):
   }
   if (event.type === "COMPLETION_ACCEPTED") {
     if (previous.status !== "reported_complete") invalid("Completion must be reported before closure");
-    return { ...previous, status: "closed" };
+    return { ...previous, proposedDueDate: null, status: "closed" };
   }
   return invalid("Unsupported event");
 }
