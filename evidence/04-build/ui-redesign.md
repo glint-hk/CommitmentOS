@@ -16,7 +16,8 @@
 - `DATABASE_URL=… MIGRATION_DATABASE_URL=… npm run verify` passed ESLint, TypeScript, 70/70 tests in 18 files, and the Next.js production build after the final date display edit.
 - `DEMO_BASE_URL=http://localhost:3195 node scripts/smoke-demo.mjs` passed five imports, six review decisions, one closed commitment, five grounded events, and idempotent digest retry. The local server was stopped afterward.
 - `git diff --check` passed before staging. No new external assets, dependencies, or credentials were added.
+- Commit `109c068` (`Refine CommitmentOS demo with premium evidence-first UI`) was pushed to private `main`. Vercel production deployment became Ready; the public alias returned `/api/ready` 200. Browser inspection of `https://commitmentos-rust.vercel.app/` showed the redesigned hero and illustrated commitment record rendered, with the Explore action visible. The hosted demo interaction was not repeated after deployment; the full lifecycle smoke above ran locally.
 
 ## Limits
 
-The browser screenshots were inspected but not saved as standalone artifacts. Formal accessibility testing, user preference research, and production visual inspection remain open. Exact active model ID and reasoning effort: not available; the operator should record the actual configuration.
+The browser screenshots were inspected but not saved as standalone artifacts. Formal accessibility testing and user preference research remain open. Exact active model ID and reasoning effort: not available; the operator should record the actual configuration.
