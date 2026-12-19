@@ -1,0 +1,38 @@
+{
+  "captured_at_utc": "2026-12-19T17:14:54.732402+00:00",
+  "scope": "uncompressed local Codex rollout files whose session cwd equals the CommitmentOS repository",
+  "primary_thread_id": "01a278ec-8872-7d13-8649-148adb668e18",
+  "sessions": 12,
+  "guardian_sessions": 11,
+  "guardian_messages": 522,
+  "guardian_response_usage_records": 255,
+  "primary_messages": 160,
+  "user_messages": 30,
+  "assistant_messages": 130,
+  "turns": 17,
+  "complete_turns": 16,
+  "response_usage_records": 893,
+  "primary_token_totals": {
+    "input_tokens": 111786626,
+    "cached_input_tokens": 110333057,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 410805,
+    "reasoning_output_tokens": 124949,
+    "total_tokens": 112197431
+  },
+  "guardian_token_totals": {
+    "input_tokens": 22228926,
+    "cached_input_tokens": 21239946,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 21343,
+    "reasoning_output_tokens": 5576,
+    "total_tokens": 22250269
+  },
+  "commits": 23,
+  "excluded_from_public_pack": [
+    "chat message text",
+    "system/developer instructions",
+    "tool arguments and outputs",
+    "hidden reasoning"
+  ]
+}

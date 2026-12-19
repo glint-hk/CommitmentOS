@@ -9,3 +9,6 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 .vercel
+evidence-local/
+__pycache__/
+*.pyc

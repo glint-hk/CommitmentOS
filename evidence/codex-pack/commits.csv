@@ -1,0 +1,24 @@
+commit,author_time,subject
+953579aed3a6faaae364a67af68ea0ec6393824a,2026-12-15T14:37:51+05:30,docs: establish problem discovery and project plan
+443a5739eee2c9e33875cfdb9d525f8d40aed451,2026-12-15T15:32:18+05:30,docs: define v1 scope and acceptance criteria
+cea50ca77d4206c046ebfc0373c766550d9e0233,2026-12-15T15:34:02+05:30,docs: define architecture and lifecycle boundaries
+34aff6c2a4cde3345fda21a6f1944ead414de5a4,2026-12-15T15:39:54+05:30,chore: scaffold app and PostgreSQL migration
+8a94510443a0c7e970a9b8559639a3b51a6164d1,2026-12-15T15:48:36+05:30,feat: add workspace-scoped conversation ingestion
+6644754d49f636c33419f8064e242b29e470346b,2026-12-15T18:42:47+05:30,feat: extract evidence-backed candidate events
+43bf8e38fa99096a7047e4b19819a5cf087a353d,2026-12-15T18:45:54+05:30,feat: suggest and audit candidate matches
+bc4914f0274219e5c3ff778ed24da243d6343bed,2026-12-15T18:52:04+05:30,feat: apply reviewed commitment events transactionally
+099fe633898dc1f5bb4026ba70d2f58418ea5f1d,2026-12-15T19:01:50+05:30,feat: add isolated synthetic demo walkthrough
+5be431cf2c9484e4dc8dd8c817abc3e7ab478b6b,2026-12-15T19:04:35+05:30,docs: complete synthetic demo walkthrough and UI states
+56cb7e0e3fe9bcf783576e4329de044a977fff55,2026-12-15T20:24:45+05:30,test: expand demo security and frozen evaluation coverage
+cad2b6dbfc9f403af5fe6de110602a3d8dd57fdb,2026-12-15T20:28:53+05:30,fix: preserve demo transaction and validate timezone corrections
+d679b5d399c4d4d0d2a329e303b4b8abff11a42f,2026-12-15T20:30:55+05:30,ops: verify local release and database readiness
+0d74f7b15a37b35c1521d6a6be27218589ed1444,2026-12-15T20:37:16+05:30,feat: generate protected idempotent accountability digests
+ee2f6ede126352d78142d11d09965e8c174c6092,2026-12-15T20:39:40+05:30,docs: assemble local release evidence and submission gaps
+a46d99fc29963699ce8f32f990f452879f0e5cc7,2026-12-19T09:49:11+05:30,Guard recipient acceptance and closed deadline revisions
+4ddb23f8f6acc948e23881b70e5acc77dc2f6113,2026-12-19T17:00:35+05:30,fix: harden evidence integrity and demo retention
+f0e2b7d707ef8d87369b27d73fce1dd32534089d,2026-12-19T17:29:14+05:30,Harden retention and demo access; connect Gemini and Neon
+05b58d8ff523c366f7add9f50c243934b373853f,2026-12-19T17:34:04+05:30,Record hosted Neon smoke and remaining release gates
+109c068f37b996314761e649bbfb457a865fa974,2026-12-19T17:51:15+05:30,Refine CommitmentOS demo with premium evidence-first UI
+0999421855f560507632d7eaabbbc70f4e7756b7,2026-12-19T17:52:33+05:30,Record hosted visual verification of premium UI
+b35d7f7f902e1a57715ba93d2f9dffb55b8c42f2,2026-12-19T22:30:02+05:30,Add working feedback and CommitmentOS About view
+5dc0024879e9103d0c2931daa9251a0c288b7307,2026-12-19T22:32:36+05:30,Record deployment and repository privacy verification
