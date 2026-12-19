@@ -136,6 +136,10 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 .row:hover { background: #f9fbf7; }
 .row strong { font-size: 14px; }
 .row span { color: #7a8a7c; font-size: 11px; font-weight: 650; }
+.bookmark-filter { display: inline-flex; align-items: center; gap: 9px; margin: 8px 0 12px; color: #526753; font-size: 12px; font-weight: 700; cursor: pointer; }
+.bookmark-filter input { width: 15px; height: 15px; accent-color: #315942; }
+.panel button.bookmark-toggle { margin: 0 0 20px; border-color: #d7c18a; background: #faf6e9; color: #6d5525; }
+.panel button.bookmark-toggle:hover { background: #f2e8c9; }
 pre, blockquote { overflow-wrap: anywhere; white-space: pre-wrap; }
 .conversation { margin-top: 20px; padding: 21px; border: 1px solid #e7ede5; border-radius: 9px; background: #fbfcf9; }
 .conversation strong { color: #304937; font-size: 13px; }
