@@ -1,0 +1,20 @@
+# Review remediation 04 — per-conversation private retention
+
+19 December 2026. The user selected reliability and data integrity, a 30-day rule, and preservation of newer imports. Git status was clean at `c8d5453` before editing. No private conversation was inspected or placed in the repository.
+
+## Decision and behavior
+
+The previous rule removed the entire private history when its oldest import became 30 days old. Migration 0013 instead expires each source by `imported_at`. A commitment with an expired source cannot retain its later events without that evidence, so cleanup removes the dependent commitment chain, its linked candidates and review decisions, and digest snapshots containing that commitment. Newer raw sources survive. A newer source whose candidate depended on the removed chain returns to `pending` for extraction and human review. Independent newer commitments, candidates, events, and digest snapshots survive. The cleanup function keeps its existing boolean interface for the deployed route.
+
+Cleanup locks the workspace, conversations, and candidates while selecting dependencies. The workspace uses `FOR NO KEY UPDATE` so a concurrent foreign-key check can complete; the conversation and candidate locks serialize processing and review with cleanup. The source immutability trigger permits the processed-to-pending reset only for the owner executing the retention function with the matching transaction-local workspace setting. A restricted application role cannot force that transition by setting the same variable.
+
+## Verification and observed results
+
+- `psql postgres://commitmentos@localhost:55432/commitmentos_verify?host=/tmp -v ON_ERROR_STOP=1 -f db/migrations/0013_per_conversation_retention.sql`: function definitions and grants applied to local PostgreSQL 16.14. The initial version was also applied through `npm run db:migrate`; the final function definition was reapplied after the lock refinement.
+- An initial full `npm run verify` found one failure: a normal processed-to-pending update slipped through the revised trigger because an unset PostgreSQL setting made the condition NULL. Added `COALESCE(..., false)`; focused ledger/retention/role tests then passed. A mixed-age test initially assumed an empty digest on a date when a pending deadline item remained; the test now inserts a valid independent-only snapshot.
+- Final `DATABASE_URL=… MIGRATION_DATABASE_URL=… npm run verify`: ESLint passed, TypeScript passed, 74/74 tests in 18 files passed, and Next.js 16.5.3 production build passed. The mixed-age test verifies old-source deletion, preservation of three newer sources, removal of the dependent chain and impacted digest, preservation of an independent approved commitment/event and digest, successful reprocessing of the reset source, and idempotent repeat cleanup. Restricted-role tests verify actual expired demo deletion, private source expiry, and denial of a forged source reset.
+- `vercel env pull <temporary file> --environment production --yes` confirmed the unpooled Neon owner URL was available without printing its value. `node --env-file=<temporary file> -e 'process.env.MIGRATION_DATABASE_URL = process.env.DATABASE_URL_UNPOOLED; await import("./scripts/migrate.mjs")'` applied `0013_per_conversation_retention.sql` to production Neon. The shell trap deleted the temporary env file. The migration creates or replaces functions and grants; it did not invoke cleanup or delete production data.
+
+## Limits and follow-up
+
+No scheduled production cleanup execution has been observed. This change was verified with disposable local records, including a restricted-role database test; production private imports remain unconfigured, and no real private history was used. Returning a newer linked source to pending requires another extraction and human review before its commitment can reappear. External human security review, restore rehearsal, and live Gemini evaluation remain open. Active exact model ID and reasoning effort for this turn: not available; the operator should record the actual configuration.
