@@ -6,11 +6,13 @@ const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 beforeAll(() => { if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required"); });
 afterAll(async () => { await db.end(); });
 const origin = "http://localhost:3000";
+const testLimits = { maxRecent: 1_000_000, maxActive: 1_000_000, maxClientHour: 5 };
+const createDemo = (pool: pg.Pool, clientHash: string | null = null) => startDemo(pool, clientHash, testLimits);
 const request = (token?: string) => new Request(`${origin}/api/demo/state`, { headers: token ? { cookie: `commitmentos_demo=${token}` } : {} });
 
 it("isolates browser demo sessions and requires same origin for mutations", async () => {
-  const a = await startDemo(db);
-  const b = await startDemo(db);
+  const a = await createDemo(db);
+  const b = await createDemo(db);
   expect(a.workspaceId).not.toBe(b.workspaceId);
   expect((await getDemoSession(db, request(a.token))).workspace_id).toBe(a.workspaceId);
   await expect(getDemoSession(db, request())).rejects.toMatchObject({ code: "NO_DEMO_SESSION" });
@@ -24,7 +26,7 @@ it("isolates browser demo sessions and requires same origin for mutations", asyn
 });
 
 it("runs the reviewed five-step demo to one closed commitment", async () => {
-  const started = await startDemo(db);
+  const started = await createDemo(db);
   const session = () => getDemoSession(db, request(started.token));
   let commitmentId = "";
   for (let step = 0; step < 5; step++) {
@@ -50,8 +52,8 @@ it("runs the reviewed five-step demo to one closed commitment", async () => {
 });
 
 it("rejects expired sessions and cross-workspace review IDs", async () => {
-  const a = await startDemo(db);
-  const b = await startDemo(db);
+  const a = await createDemo(db);
+  const b = await createDemo(db);
   const sessionA = await getDemoSession(db, request(a.token));
   const sessionB = await getDemoSession(db, request(b.token));
   await importNextDemoStep(db, sessionA);
@@ -64,7 +66,7 @@ it("rejects expired sessions and cross-workspace review IDs", async () => {
 });
 
 it("serializes concurrent demo-step requests without duplicate imports", async () => {
-  const started = await startDemo(db);
+  const started = await createDemo(db);
   const session = await getDemoSession(db, request(started.token));
   const results = await Promise.all([importNextDemoStep(db, session), importNextDemoStep(db, session)]);
   expect(results.map((item) => item.importedStep).sort()).toEqual([1, 2]);
@@ -76,7 +78,7 @@ it("serializes concurrent demo-step requests without duplicate imports", async (
 it("handles simultaneous requests at the production connection-pool limit", async () => {
   const limited = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5, connectionTimeoutMillis: 1000 });
   try {
-    const started = await startDemo(limited);
+    const started = await createDemo(limited);
     const session = await getDemoSession(limited, request(started.token));
     const results = await Promise.all(Array.from({ length: 5 }, () => importNextDemoStep(limited, session)));
     expect(results.map((item) => item.importedStep).sort()).toEqual([1, 2, 3, 4, 5]);
@@ -86,7 +88,7 @@ it("handles simultaneous requests at the production connection-pool limit", asyn
 it("purges an expired synthetic workspace and its ledger history", async () => {
   const privateWorkspace = crypto.randomUUID();
   await db.query("INSERT INTO workspaces (id,name,timezone) VALUES ($1,'Private control','Asia/Kolkata')", [privateWorkspace]);
-  const started = await startDemo(db);
+  const started = await createDemo(db);
   const session = await getDemoSession(db, request(started.token));
   await importNextDemoStep(db, session);
   const state = await getDemoState(db, await getDemoSession(db, request(started.token)));
@@ -98,4 +100,11 @@ it("purges an expired synthetic workspace and its ledger history", async () => {
     expect(result.rows[0].count).toBe(0);
   }
   expect((await db.query("SELECT count(*)::int AS count FROM workspaces WHERE id=$1", [privateWorkspace])).rows[0].count).toBe(1);
+});
+
+it("enforces the per-client creation limit across fresh sessions", async () => {
+  const clientHash = crypto.randomUUID().replaceAll("-", "").repeat(2);
+  for (let index = 0; index < 5; index++) await createDemo(db, clientHash);
+  await expect(createDemo(db, clientHash)).rejects.toMatchObject({ code: "DEMO_CAPACITY", status: 429 });
+  expect((await db.query("SELECT count(*)::int AS count FROM demo_sessions WHERE client_hash=$1", [clientHash])).rows[0].count).toBe(5);
 });

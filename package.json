@@ -14,13 +14,17 @@
     "test": "vitest run",
     "test:integration": "vitest run tests/integration",
     "db:migrate": "node scripts/migrate.mjs",
+    "db:provision-app-role": "node scripts/provision-app-role.mjs",
     "demo:cleanup": "node scripts/cleanup-demo.mjs",
     "digest:run": "node scripts/run-digest.mjs",
     "verify": "npm run lint && npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.5",
+    "@vercel/integrations": "^1.0.6",
     "next": "16.5.3",
     "pg": "8.23.1",
+    "pg-connection-string": "^2.14.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "zod": "4.6.7"

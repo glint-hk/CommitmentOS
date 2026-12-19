@@ -1,4 +1,5 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
+import { isIP } from "node:net";
 import type pg from "pg";
 import { demoFixtures, demoMetadata } from "./fixtures";
 import { importConversation } from "@/features/conversations/repository";
@@ -11,12 +12,22 @@ import { listDigests } from "@/features/digest/service";
 
 const cookieName = "commitmentos_demo";
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
-const demoLimits = { maxRecent: 30, maxActive: 200 };
+const demoLimits = { maxRecent: 30, maxActive: 200, maxClientHour: 5 };
 
-export function enforceDemoCapacity(active: number, recent: number, limits = demoLimits) {
-  if (active >= limits.maxActive || recent >= limits.maxRecent) {
+export function enforceDemoCapacity(active: number, recent: number, clientRecent = 0, limits = demoLimits) {
+  if (active >= limits.maxActive || recent >= limits.maxRecent || clientRecent >= limits.maxClientHour) {
     throw new AppError(429, "DEMO_CAPACITY", "Demo capacity is temporarily full. Try again later");
   }
+}
+
+export function demoClientHash(request: Request): string | null {
+  const key = process.env.DEMO_RATE_LIMIT_KEY;
+  const address = request.headers.get("x-forwarded-for")?.trim() ?? "";
+  if (!key || key.length < 32 || !isIP(address)) {
+    if (process.env.VERCEL === "1") throw new AppError(503, "DEMO_RATE_LIMIT_UNAVAILABLE", "Demo rate limiting is not configured");
+    return null;
+  }
+  return createHmac("sha256", key).update(address).digest("hex");
 }
 
 export function requireSameOrigin(request: Request) {
@@ -24,7 +35,7 @@ export function requireSameOrigin(request: Request) {
   if (!origin || origin !== new URL(request.url).origin) throw new AppError(403, "BAD_ORIGIN", "Request origin is not allowed");
 }
 
-export async function startDemo(db: pg.Pool) {
+export async function startDemo(db: pg.Pool, clientHash: string | null = null, limits = demoLimits) {
   const token = randomBytes(32).toString("base64url");
   const workspaceId = randomUUID();
   const client = await db.connect();
@@ -32,12 +43,15 @@ export async function startDemo(db: pg.Pool) {
     await client.query("BEGIN");
     await client.query("SELECT pg_advisory_xact_lock(539, 1)");
     const capacity = await client.query(
-      "SELECT count(*) FILTER (WHERE expires_at > now())::int AS active, count(*) FILTER (WHERE created_at > now() - interval '1 minute')::int AS recent FROM demo_sessions",
+      `SELECT count(*) FILTER (WHERE expires_at > now())::int AS active,
+        count(*) FILTER (WHERE created_at > now() - interval '1 minute')::int AS recent,
+        count(*) FILTER (WHERE client_hash=$1 AND created_at > now() - interval '1 hour')::int AS client_recent
+       FROM demo_sessions`, [clientHash],
     );
-    enforceDemoCapacity(capacity.rows[0].active, capacity.rows[0].recent);
+    enforceDemoCapacity(capacity.rows[0].active, capacity.rows[0].recent, capacity.rows[0].client_recent, limits);
     await client.query("SELECT cleanup_expired_demo_workspaces(25)");
     await client.query("INSERT INTO workspaces (id,name,timezone) VALUES ($1,'Synthetic demo','Asia/Kolkata')", [workspaceId]);
-    await client.query("INSERT INTO demo_sessions (workspace_id,token_hash,expires_at) VALUES ($1,$2,now() + interval '1 day')", [workspaceId, hash(token)]);
+    await client.query("INSERT INTO demo_sessions (workspace_id,token_hash,client_hash,expires_at) VALUES ($1,$2,$3,now() + interval '1 day')", [workspaceId, hash(token), clientHash]);
     await client.query("COMMIT");
   } catch (error) { await client.query("ROLLBACK"); throw error; } finally { client.release(); }
   return { token, workspaceId };

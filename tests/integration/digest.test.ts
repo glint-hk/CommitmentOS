@@ -8,11 +8,12 @@ const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 beforeAll(() => { if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required"); });
 afterAll(async () => { await db.end(); });
 const origin = "http://localhost:3000";
+const createDemo = () => startDemo(db, null, { maxRecent: 1_000_000, maxActive: 1_000_000, maxClientHour: 5 });
 const request = (token: string, method = "GET", body?: object, requestOrigin = origin) => new Request(`${origin}/api/demo/digest`, { method, headers: { cookie: `commitmentos_demo=${token}`, ...(body ? { "content-type": "application/json", origin: requestOrigin } : {}) }, body: body ? JSON.stringify(body) : undefined });
 
 it("creates one protected digest snapshot and reuses it on retry", async () => {
-  const a = await startDemo(db);
-  const b = await startDemo(db);
+  const a = await createDemo();
+  const b = await createDemo();
   const session = await getDemoSession(db, request(a.token));
   await importNextDemoStep(db, session);
   const candidate = await db.query("SELECT id FROM candidate_events WHERE workspace_id=$1", [a.workspaceId]);
@@ -30,7 +31,7 @@ it("creates one protected digest snapshot and reuses it on retry", async () => {
 });
 
 it("requires a demo cookie and same-origin mutation", async () => {
-  const started = await startDemo(db);
+  const started = await createDemo();
   expect((await demoRun(request(started.token, "POST", { forDate: "2026-12-10" }, "https://attacker.invalid"))).status).toBe(403);
   expect((await demoRun(new Request(`${origin}/api/demo/digest`, { method: "POST", headers: { "content-type": "application/json", origin }, body: "{}" }))).status).toBe(401);
   expect((await demoRun(request(started.token, "POST", { forDate: "2026-02-30" }))).status).toBe(400);

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { demoFixtures, demoMetadata, demoProject } from "../../src/demo/fixtures";
 import { FixtureProvider } from "../../src/features/extraction/fixture";
+import { GeminiProvider } from "../../src/features/extraction/gemini";
 import { OpenAIProvider } from "../../src/features/extraction/openai";
 import { groundModelAttributes, sourceFieldConfirmationReason, validateExtraction } from "../../src/features/extraction/types";
 
@@ -10,7 +11,7 @@ const source = (index: number) => ({
   timezone: "Asia/Kolkata", rawContent: demoFixtures[index].content, displayText: demoFixtures[index].content,
 });
 
-afterEach(() => { vi.unstubAllGlobals(); delete process.env.OPENAI_API_KEY; delete process.env.OPENAI_MODEL; });
+afterEach(() => { vi.unstubAllGlobals(); delete process.env.OPENAI_API_KEY; delete process.env.OPENAI_MODEL; delete process.env.GEMINI_API_KEY; delete process.env.GEMINI_MODEL; });
 
 describe("extraction boundary", () => {
   it("grounds every fixture event in exact source text", async () => {
@@ -62,5 +63,26 @@ describe("extraction boundary", () => {
     vi.stubGlobal("fetch", fakeFetch);
     await expect(new OpenAIProvider().extract(source(0))).rejects.toMatchObject({ code: "AI_NO_OUTPUT" });
     expect(fakeFetch).toHaveBeenCalledOnce();
+  });
+
+  it("requires Gemini configuration and accepts only complete structured output", async () => {
+    await expect(new GeminiProvider().extract(source(0))).rejects.toMatchObject({ code: "AI_NOT_CONFIGURED" });
+    process.env.GEMINI_MODEL = "test-model";
+    process.env.GEMINI_API_KEY = "test-key";
+    const fixtureEvent = demoFixtures[0].events[0];
+    const event = { ...fixtureEvent, quoteStart: demoFixtures[0].content.indexOf(fixtureEvent.quote), quoteEnd: demoFixtures[0].content.indexOf(fixtureEvent.quote) + fixtureEvent.quote.length };
+    const fakeFetch = vi.fn(async (_url: string, options: RequestInit) => {
+      const request = JSON.parse(String(options.body));
+      expect(request.generationConfig.responseMimeType).toBe("application/json");
+      expect(request.generationConfig.responseJsonSchema.properties.events.type).toBe("array");
+      expect((options.headers as Record<string, string>)["x-goog-api-key"]).toBe("test-key");
+      return new Response(JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify({ events: [event] }) }] } }] }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fakeFetch);
+    const output = await new GeminiProvider().extract(source(0));
+    expect(validateExtraction(output, source(0).displayText)).toHaveLength(1);
+    expect(fakeFetch).toHaveBeenCalledOnce();
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ candidates: [{ finishReason: "MAX_TOKENS" }] }), { status: 200 }));
+    await expect(new GeminiProvider().extract(source(0))).rejects.toMatchObject({ code: "AI_INCOMPLETE" });
   });
 });

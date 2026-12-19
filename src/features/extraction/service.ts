@@ -1,6 +1,7 @@
 import type pg from "pg";
 import { AppError } from "@/server/http";
 import { FixtureProvider } from "./fixture";
+import { GeminiProvider } from "./gemini";
 import { OpenAIProvider } from "./openai";
 import { groundModelAttributes, promptVersion, reviewReasons, validateExtraction, type ExtractionProvider, type SourceConversation } from "./types";
 
@@ -25,7 +26,7 @@ export async function processConversation(db: Queryable, workspaceId: string, id
     conversationAt: row.conversation_at.toISOString(), timezone: row.timezone,
     rawContent: row.raw_content, displayText: row.display_text,
   };
-  const adapter = provider ?? (mode === "demo" ? new FixtureProvider() : new OpenAIProvider());
+  const adapter = provider ?? (mode === "demo" ? new FixtureProvider() : process.env.AI_PROVIDER === "gemini" ? new GeminiProvider() : new OpenAIProvider());
   const started = Date.now();
   try {
     const drafts = validateExtraction(await adapter.extract(source), source.displayText);
